@@ -5,8 +5,17 @@
     <link>https://lifecycle.azl.graa.dev/</link>
     <description>New Azure Local releases and when they reach end of support.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 03 Nov 2026 01:36:31 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 17 Nov 2026 06:17:32 GMT</lastBuildDate>
     <atom:link href="https://lifecycle.azl.graa.dev/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Azure Local 12.2610.1004.54 released</title>
+      <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2608&amp;preserve-view=true#features-and-improvements-in-2608</link>
+      <guid isPermaLink="false">azure-local-12.2610.1004.54</guid>
+      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Azure Local 12.2610.1004.54 (OS build 26100.33296, 24H2) became available on 2026-11-14. End of support: 2027-02-14. Highlights: Azure Government Arizona region expansion; Rack aware clusters with SAN; Disk witness for SAN deployments.</description>
+      <category>2610</category>
+      <category>24H2</category>
+    </item>
     <item>
       <title>Azure Local 12.2610.1004.50 released</title>
       <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2610&amp;preserve-view=true#features-and-improvements-in-2610</link>
@@ -267,15 +276,6 @@
       <description>Azure Local 12.2504.1001.20 (OS build 26100.3775, 24H2) became available on 2025-04-29. End of support: 2025-10-26. Highlights: Registration and deployment changes; Security changes; Azure Local VM changes.</description>
       <category>2504</category>
       <category>24H2</category>
-    </item>
-    <item>
-      <title>Azure Local 10.2503.0.13 released</title>
-      <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&amp;preserve-view=true#features-and-improvements-in-2503</link>
-      <guid isPermaLink="false">azure-local-10.2503.0.13</guid>
-      <pubDate>Mon, 31 Mar 2025 00:00:00 GMT</pubDate>
-      <description>Azure Local 10.2503.0.13 (OS build 25398.1486, 23H2) became available on 2025-03-31. End of support: 2025-09-27. Highlights: Preview availability of Azure Government cloud; Registration and deployment changes; Register via app.</description>
-      <category>2503</category>
-      <category>23H2</category>
     </item>
   </channel>
 </rss>

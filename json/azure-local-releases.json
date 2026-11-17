@@ -1537,6 +1537,74 @@
     }
   },
   {
+    "version": "12.2610.1004.54",
+    "availabilityDate": "2026-11-14",
+    "firstAvailabilityDate": "2026-08-18",
+    "newDeployments": false,
+    "osBuild": "26100.33296",
+    "osVersion": "24H2",
+    "releaseTrain": "2610",
+    "release": "2610.1004.54",
+    "releaseShortened": "2610.1004",
+    "baselineRelease": true,
+    "endOfSupportDate": "2027-02-14",
+    "supported": true,
+    "supersedes": [
+      {
+        "version": "12.2610.1004.50",
+        "availabilityDate": "2026-11-02"
+      },
+      {
+        "version": "12.2610.1004.41",
+        "availabilityDate": "2026-10-22"
+      },
+      {
+        "version": "12.2608.1003.9",
+        "availabilityDate": "2026-09-01"
+      },
+      {
+        "version": "12.2608.1003.8",
+        "availabilityDate": "2026-08-18"
+      }
+    ],
+    "features": [
+      {
+        "title": "Azure Government Arizona region expansion",
+        "summary": "You can now deploy and manage Azure Local deployments using the US Gov Arizona region, providing an additional Azure Government region beyond US Gov Virginia with support up to Impact Level 5 (IL5).",
+        "preview": true
+      },
+      {
+        "title": "Rack aware clusters with SAN",
+        "summary": "Rack aware clusters now support disaggregated SAN deployments, enabling workload protection across two rooms with synchronized storage replication and independent compute and storage management.",
+        "preview": true
+      },
+      {
+        "title": "Disk witness for SAN deployments",
+        "summary": "You can now configure disk witness for SAN deployments directly in the Azure portal deployment wizard, helping enable rack aware clusters with SAN.",
+        "preview": false
+      },
+      {
+        "title": "Composed ISO refresh cadence",
+        "summary": "Composed ISO releases now follow a semiannual cadence aligned with OEM validation and release cycles.",
+        "preview": false
+      },
+      {
+        "title": "Provisioned Machine resources",
+        "summary": "Starting with this release, the Azure portal automatically creates a Provisioned Machine resource for each Azure Arc-enabled server in an Azure Local cluster, using the same resource name. These resources are created…",
+        "preview": false
+      }
+    ],
+    "solutionUpdate": {
+      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2610.1004.54/CombinedSolutionBundle.12.2610.1004.54.zip",
+      "fileHash": "730CDD48D9DCD38D63A3F38E552FE589FD7C3A1FF8976DE6DCB95F5AC2E26BEE"
+    },
+    "urls": {
+      "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2608&preserve-view=true&tabs=new-deployments",
+      "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2608&preserve-view=true#features-and-improvements-in-2608",
+      "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2608&preserve-view=true"
+    }
+  },
+  {
     "version": "12.2609.1003.7",
     "availabilityDate": "2026-09-11",
     "firstAvailabilityDate": "2026-09-11",
@@ -1618,10 +1686,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2610.1004.50/CombinedSolutionBundle.12.2610.1004.50.zip",
-      "fileHash": "81B6FC33745BC5E2D94644219C18969BCA1CF6D4B9F561DA4D026D2AF3F54868"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2610&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2610&preserve-view=true#features-and-improvements-in-2610",
