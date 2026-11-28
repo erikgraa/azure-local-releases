@@ -57,6 +57,72 @@ BeforeAll {
 
     $state
   }
+
+  function Get-CalendarEvents {
+    param ($Sandbox, [String]$Name = 'calendar.ics')
+
+    $text = [System.IO.File]::ReadAllText((Join-Path $Sandbox.Site $Name)) -replace "\r\n[ \t]", ''
+    $events = @{}
+    foreach ($event in [regex]::Matches($text, '(?s)BEGIN:VEVENT\r\n(.+?)END:VEVENT')) {
+      $version = [regex]::Match($event.Value, 'Latest build: ([\d.]+) ').Groups[1].Value
+      $events[$version] = [PSCustomObject]@{
+        Uid = [regex]::Match($event.Value, '(?m)^UID:(.+)\r$').Groups[1].Value
+        Date = [regex]::Match($event.Value, '(?m)^DTSTART;VALUE=DATE:(.+)\r$').Groups[1].Value
+      }
+    }
+    $events
+  }
+
+  function Update-Build {
+    param ($Release)
+
+    $Release.supersedes = @([PSCustomObject]@{
+      version = $Release.version
+      availabilityDate = $Release.availabilityDate
+    }) + @($Release.supersedes)
+    $parts = $Release.version -split '\.'
+    $parts[-1] = [String]([Int]$parts[-1] + 1)
+    $Release.version = $parts -join '.'
+    $Release.release = $parts[1..3] -join '.'
+    $Release.availabilityDate = ([DateTime]$Release.availabilityDate).AddDays(1).ToString('yyyy-MM-dd')
+  }
+
+  function Copy-Published {
+    $sandbox = New-Sandbox
+    foreach ($file in 'data/releases.json', 'calendar.ics', 'calendar-reminders.ics', 'feed.xml', 'feed.json') {
+      $destination = Join-Path $sandbox.Site $file
+      $null = New-Item -Path (Split-Path $destination -Parent) -ItemType Directory -Force
+      Copy-Item -Path (Join-Path $repo "site/$file") -Destination $destination
+    }
+    Copy-Item -Path $fixture -Destination $sandbox.Legacy
+    $sandbox
+  }
+
+  function Get-CollisionReleases {
+    # Reproduce the overlapping 2610 histories independently of the daily-updated fixture.
+    $releases = Get-Releases
+    foreach ($case in @(
+      @{ Version = '98.2610.1004.54'; First = '2026-08-18'; Earlier = @('98.2610.1004.50', '98.2610.1004.41', '98.2608.1003.9', '98.2608.1003.8') }
+      @{ Version = '98.2610.1004.50'; First = '2026-10-22'; Earlier = @('98.2610.1004.41') }
+      @{ Version = '98.2608.1003.9'; First = '2026-08-18'; Earlier = @('98.2608.1003.8') }
+    )) {
+      $release = Get-Releases | Select-Object -First 1
+      $parts = $case.Version -split '\.'
+      $release.version = $case.Version
+      $release.release = $parts[1..3] -join '.'
+      $release.releaseTrain = $parts[1]
+      $release.releaseShortened = $parts[1..2] -join '.'
+      $release.firstAvailabilityDate = $case.First
+      $release.availabilityDate = '2026-11-14'
+      $release.endOfSupportDate = ([DateTime]$case.First).AddDays(180).ToString('yyyy-MM-dd')
+      $release.newDeployments = $false
+      $release.supersedes = @($case.Earlier | ForEach-Object {
+        [PSCustomObject]@{ version = $_; availabilityDate = $case.First }
+      })
+      $releases += $release
+    }
+    $releases
+  }
 }
 
 Describe 'Build-Site.ps1' {
@@ -111,25 +177,147 @@ Describe 'Build-Site.ps1' {
     }
 
     It 'keeps UIDs stable when a later build supersedes a release' {
-      $before = [System.IO.File]::ReadAllText((Join-Path $good.Site 'calendar.ics'))
-      $uidsBefore = [regex]::Matches($before, '(?m)^UID:(.+)\r$') | ForEach-Object { $_.Groups[1].Value } | Sort-Object
+      $before = Get-CalendarEvents $good
 
       $releases = Get-Releases
       $newest = $releases | Sort-Object { [DateTime]$_.availabilityDate } | Select-Object -Last 1
       $previous = $newest.version
-      $parts = $previous -split '\.'
-      $parts[-1] = [string]([int]$parts[-1] + 1)
-      $newest.version = $parts -join '.'
-      $newest.availabilityDate = ([DateTime]$newest.availabilityDate).AddDays(1).ToString('yyyy-MM-dd')
-      $newest.supersedes = @($previous)
+      Update-Build $newest
 
       $sandbox = New-Sandbox
       Invoke-Build -Sandbox $sandbox -Source (Write-Source $sandbox $releases)
-      $after = [System.IO.File]::ReadAllText((Join-Path $sandbox.Site 'calendar.ics'))
-      $uidsAfter = [regex]::Matches($after, '(?m)^UID:(.+)\r$') | ForEach-Object { $_.Groups[1].Value } | Sort-Object
+      $after = Get-CalendarEvents $sandbox
 
-      $uidsAfter | Should -Be $uidsBefore
-      $uidsBefore.Count | Should -Be ($uidsBefore | Select-Object -Unique).Count
+      $after[$newest.version].Uid | Should -Be $before[$previous].Uid
+      ($after.Values.Uid | Sort-Object) | Should -Be ($before.Values.Uid | Sort-Object)
+      @($after.Values.Uid | Select-Object -Unique).Count | Should -Be $releases.Count
+    }
+
+    It 'preserves every published UID on migration and then writes nothing for unchanged input' {
+      $sandbox = Copy-Published
+      $before = Get-CalendarEvents $sandbox
+      Invoke-Build $sandbox
+      foreach ($name in 'calendar.ics', 'calendar-reminders.ics') {
+        $migrated = Get-CalendarEvents $sandbox $name
+        foreach ($version in $before.Keys) { $migrated[$version].Uid | Should -Be $before[$version].Uid }
+      }
+      $legacy = Get-Content $sandbox.Legacy -Raw | ConvertFrom-Json
+      @($legacy | Where-Object { $_.PSObject.Properties['calendarUid'] }).Count | Should -Be 0
+      $state = Get-FileState $sandbox
+      Invoke-Build $sandbox
+      $afterState = Get-FileState $sandbox
+      foreach ($key in $state.Keys) { $afterState[$key] | Should -Be $state[$key] }
+    }
+
+    It 'preserves distinct support periods when colliding builds are superseded in either input order' {
+      $releases = Get-CollisionReleases
+      $sandbox = New-Sandbox
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $before = Get-CalendarEvents $sandbox
+      $updates = @{}
+      foreach ($release in $releases | Where-Object version -like '98.2610.*') {
+        $old = $release.version
+        Update-Build $release
+        $updates[$old] = $release.version
+      }
+      $updates.Count | Should -Be 2
+      [Array]::Reverse($releases)
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $data = Get-Content (Join-Path $sandbox.Site 'data/releases.json') -Raw | ConvertFrom-Json
+      foreach ($name in 'calendar.ics', 'calendar-reminders.ics') {
+        $after = Get-CalendarEvents $sandbox $name
+        foreach ($old in $before.Keys) {
+          $version = if ($updates.ContainsKey($old)) { $updates[$old] } else { $old }
+          $after[$version].Uid | Should -Be $before[$old].Uid
+          $after[$version].Date | Should -Be $before[$old].Date
+          ($data.releases | Where-Object version -eq $version).calendarUid | Should -Be $after[$version].Uid
+        }
+        @($after.Values.Uid | Select-Object -Unique).Count | Should -Be $releases.Count
+      }
+
+      [Array]::Reverse($releases)
+      $fresh = New-Sandbox
+      Invoke-Build $fresh (Write-Source $fresh $releases)
+      $after = Get-CalendarEvents $fresh
+      foreach ($old in $updates.Keys) { $after[$updates[$old]].Uid | Should -Be $before[$old].Uid }
+    }
+
+    It 'carries a published identity across a train change without merging overlapping histories' {
+      $releases = Get-CollisionReleases
+      $sandbox = New-Sandbox
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $before = Get-CalendarEvents $sandbox
+      $release = $releases | Where-Object version -eq '98.2610.1004.54'
+      Update-Build $release
+      $release.version = '98.2611.1005.1'
+      $release.release = '2611.1005.1'
+      $release.releaseShortened = '2611.1005'
+      $release.releaseTrain = '2611'
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $after = Get-CalendarEvents $sandbox
+      $after[$release.version].Uid | Should -Be $before['98.2610.1004.54'].Uid
+      $after['98.2610.1004.50'].Uid | Should -Be $before['98.2610.1004.50'].Uid
+      $after['98.2608.1003.9'].Uid | Should -Be $before['98.2608.1003.9'].Uid
+    }
+
+    It 'keeps fresh IDs stable under input and history ordering and new same-day release collisions' {
+      $releases = Get-CollisionReleases
+      $published = New-Sandbox
+      Invoke-Build $published (Write-Source $published $releases)
+      $before = Get-CalendarEvents $published
+      $new = Get-CollisionReleases | Where-Object version -eq '98.2608.1003.9'
+      $new.version = '98.2608.1003.99'
+      $new.release = '2608.1003.99'
+      $new.supersedes = @()
+      $releases += $new
+      [Array]::Reverse($releases)
+      foreach ($release in $releases) { [Array]::Reverse($release.supersedes) }
+      $sandbox = New-Sandbox
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $after = Get-CalendarEvents $sandbox
+      foreach ($version in $before.Keys) { $after[$version].Uid | Should -Be $before[$version].Uid }
+      @($after.Values.Uid | Select-Object -Unique).Count | Should -Be $releases.Count
+
+      Invoke-Build $published (Write-Source $published $releases)
+      $after = Get-CalendarEvents $published
+      foreach ($version in $before.Keys) { $after[$version].Uid | Should -Be $before[$version].Uid }
+      $after[$new.version].Uid | Should -Not -Be $after['98.2608.1003.9'].Uid
+    }
+
+    It 'updates the existing event when a superseding build corrects its support period and history' {
+      $releases = Get-CollisionReleases
+      $sandbox = New-Sandbox
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $before = Get-CalendarEvents $sandbox
+      $release = $releases | Where-Object version -eq '98.2610.1004.54'
+      Update-Build $release
+      $release.firstAvailabilityDate = '2026-09-11'
+      $release.endOfSupportDate = ([DateTime]$release.firstAvailabilityDate).AddDays(180).ToString('yyyy-MM-dd')
+      $release.supersedes = @($release.supersedes | Where-Object version -notlike '98.2608.*') +
+        @([PSCustomObject]@{ version = '98.2609.1003.7'; availabilityDate = '2026-09-11' })
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      foreach ($name in 'calendar.ics', 'calendar-reminders.ics') {
+        $after = Get-CalendarEvents $sandbox $name
+        $after[$release.version].Uid | Should -Be $before['98.2610.1004.54'].Uid
+        $after[$release.version].Date | Should -Be '20270310'
+        $after['98.2610.1004.50'].Uid | Should -Be $before['98.2610.1004.50'].Uid
+      }
+    }
+
+    It 'rejects competing claims to one published event without writing outputs' {
+      $releases = Get-CollisionReleases
+      $sandbox = New-Sandbox
+      Invoke-Build $sandbox (Write-Source $sandbox $releases)
+      $before = Get-FileState $sandbox
+      $release = $releases | Where-Object version -eq '98.2610.1004.54'
+      Update-Build $release
+      $other = Get-CollisionReleases | Where-Object version -eq '98.2610.1004.54'
+      Update-Build $other
+      Update-Build $other
+      $releases += $other
+      { Invoke-Build $sandbox (Write-Source $sandbox $releases) } | Should -Throw '*Ambiguous calendar identity*'
+      $after = Get-FileState $sandbox
+      foreach ($key in $before.Keys) { $after[$key] | Should -Be $before[$key] }
     }
 
     It 'folds long lines at 75 octets and escapes text' {
@@ -263,6 +451,26 @@ Describe 'Test-SiteOutput.ps1' {
 
   It 'rejects a missing legacy JSON file' {
     { & $validate -SitePath $valid.Site -LegacyJsonPath (Join-Path $TestDrive 'nope.json') 6>$null } | Should -Throw '*legacy JSON*'
+  }
+
+  It 'rejects calendar identities assigned to the wrong support dates' {
+    $copy = Copy-Valid
+    $path = Join-Path $copy.Site 'data/releases.json'
+    $data = Get-Content $path -Raw | ConvertFrom-Json
+    $uid = $data.releases[0].calendarUid
+    $data.releases[0].calendarUid = $data.releases[-1].calendarUid
+    $data.releases[-1].calendarUid = $uid
+    [System.IO.File]::WriteAllText($path, ($data | ConvertTo-Json -Depth 10))
+    { & $validate -SitePath $copy.Site -LegacyJsonPath $copy.Legacy 6>$null } | Should -Throw '*UID and date do not match*'
+  }
+
+  It 'rejects duplicate persisted calendar identities' {
+    $copy = Copy-Valid
+    $path = Join-Path $copy.Site 'data/releases.json'
+    $data = Get-Content $path -Raw | ConvertFrom-Json
+    $data.releases[0].calendarUid = $data.releases[-1].calendarUid
+    [System.IO.File]::WriteAllText($path, ($data | ConvertTo-Json -Depth 10))
+    { & $validate -SitePath $copy.Site -LegacyJsonPath $copy.Legacy 6>$null } | Should -Throw '*duplicate calendarUid*'
   }
 
   It 'reports stale data with -FreshnessOnly' {

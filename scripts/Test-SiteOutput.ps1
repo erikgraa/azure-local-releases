@@ -338,6 +338,23 @@ if ($null -ne $jsonFeed) {
 
 # Calendars
 $calendarUids = @{}
+$expectedCalendarDates = @{}
+
+# Older published snapshots do not have calendarUid yet; once present, it must describe every event.
+if (@($releases | Where-Object { $_.PSObject.Properties['calendarUid'] }).Count -gt 0) {
+  foreach ($_release in $releases) {
+    $uid = [String]$_release.calendarUid
+    if ($uid -notmatch '^azure-local-[\w.-]+-eos@releases\.azurelocal\.graa\.dev$') {
+      Add-Problem ('{0}: calendarUid is missing or invalid' -f $_release.version)
+    }
+    elseif ($expectedCalendarDates.ContainsKey($uid)) {
+      Add-Problem ('{0}: duplicate calendarUid {1}' -f $_release.version, $uid)
+    }
+    else {
+      $expectedCalendarDates[$uid] = ConvertTo-Day $_release.endOfSupportDate
+    }
+  }
+}
 
 foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = 'calendar-reminders.ics'; Alarms = $true })) {
   $name = $calendar.File
@@ -466,6 +483,12 @@ foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = '
     }
     else {
       $dates.Add($start.ToString('yyyy-MM-dd'))
+
+      if ($expectedCalendarDates.Count -gt 0 -and (
+        -not $expectedCalendarDates.ContainsKey($uid) -or $start -ne $expectedCalendarDates[$uid]
+      )) {
+        Add-Problem ('{0}: UID and date do not match the data for {1}' -f $name, $uid)
+      }
 
       if (-not $p.ContainsKey('DTEND;VALUE=DATE') -or -not [DateTime]::TryParseExact($p['DTEND;VALUE=DATE'], 'yyyyMMdd', $invariant, [Globalization.DateTimeStyles]::None, [ref]$end) -or $end -ne $start.AddDays(1)) {
         Add-Problem ('{0}: {1} has an invalid DTEND (must be the day after DTSTART)' -f $name, $uid)
