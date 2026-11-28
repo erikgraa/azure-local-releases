@@ -7,11 +7,22 @@
   "language": "en",
   "items": [
     {
-      "id": "azure-local-12.2610.1004.54",
-      "url": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2608&preserve-view=true#features-and-improvements-in-2608",
-      "title": "Azure Local 12.2610.1004.54 released",
-      "content_text": "Azure Local 12.2610.1004.54 (OS build 26100.33296, 24H2) became available on 2026-11-14. End of support: 2027-02-14. Highlights: Azure Government Arizona region expansion; Rack aware clusters with SAN; Disk witness for SAN deployments.",
-      "date_published": "2026-11-14T00:00:00Z",
+      "id": "azure-local-12.2611.1004.9",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2611&preserve-view=true#features-and-improvements-in-2611",
+      "title": "Azure Local 12.2611.1004.9 released",
+      "content_text": "Azure Local 12.2611.1004.9 (OS build 26100.33822, 24H2) became available on 2026-11-20. End of support: 2027-05-19. Highlights: Simplified GPU management.",
+      "date_published": "2026-11-20T00:00:00Z",
+      "tags": [
+        "2611",
+        "24H2"
+      ]
+    },
+    {
+      "id": "azure-local-12.2610.1004.55",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2609&preserve-view=true#features-and-improvements-in-2609",
+      "title": "Azure Local 12.2610.1004.55 released",
+      "content_text": "Azure Local 12.2610.1004.55 (OS build 26100.33438, 24H2) became available on 2026-11-20. End of support: 2027-03-10. Highlights: Azure Government Arizona region expansion; Rack aware clusters with SAN; Disk witness for SAN deployments.",
+      "date_published": "2026-11-20T00:00:00Z",
       "tags": [
         "2610",
         "24H2"
@@ -323,17 +334,6 @@
       "tags": [
         "2505",
         "23H2"
-      ]
-    },
-    {
-      "id": "azure-local-12.2504.1001.20",
-      "url": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2504&preserve-view=true#features-and-improvements-in-2504",
-      "title": "Azure Local 12.2504.1001.20 released",
-      "content_text": "Azure Local 12.2504.1001.20 (OS build 26100.3775, 24H2) became available on 2025-04-29. End of support: 2025-10-26. Highlights: Registration and deployment changes; Security changes; Azure Local VM changes.",
-      "date_published": "2025-04-29T00:00:00Z",
-      "tags": [
-        "2504",
-        "24H2"
       ]
     }
   ]

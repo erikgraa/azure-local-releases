@@ -484,10 +484,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2505.1001.23/CombinedSolutionBundle.12.2505.1001.23.zip",
-      "fileHash": "29E5F6732D9B1BD4E0C2667F6FB1D7F43ADF78B4AEA8E34486C7F03DD46D155C"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2505&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2505&preserve-view=true#features-and-improvements-in-2505",
@@ -634,10 +631,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2506.1001.29/CombinedSolutionBundle.12.2506.1001.29.zip",
-      "fileHash": "C8227DF98F97FDE807A2B711206A1FE23531340DC717F89CDA7A324BA0B316C7"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2506&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2506&preserve-view=true#features-and-improvements-in-2506",
@@ -724,10 +718,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2507.1001.10/CombinedSolutionBundle.12.2507.1001.10.zip",
-      "fileHash": "8FAC8A7F52C570682407573F7AAAB79BDBA62299C9F50C3497FD0A10FBF73105"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2507",
@@ -826,10 +817,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2508.1001.52/CombinedSolutionBundle.12.2508.1001.52.zip",
-      "fileHash": "410723EAD2177247932B10AD79978F2E4D8049FBFF70E8F9F94943384B59BB80"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2508",
@@ -928,10 +916,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2509.1001.22/CombinedSolutionBundle.12.2509.1001.22.zip",
-      "fileHash": "15771552A97785B7EE291587FE62EE678EDE850E2250A5407EE6738AFEF729B6"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2509",
@@ -1077,10 +1062,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2511.1002.502/CombinedSolutionBundle.12.2511.1002.502.zip",
-      "fileHash": "497ABE8459F86415B91A7F75741B37975B15A19BFFFEDB1A45F171F49B9CB1F6"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2511",
@@ -1118,10 +1100,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2512.1002.16/CombinedSolutionBundle.12.2512.1002.16.zip",
-      "fileHash": "EE8BC57EA3B59B1761B07F99B559F5E6280CDE21C0ECDC939EAC6BC7B8D2F4E6"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2512&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2512&preserve-view=true#features-and-improvements-in-2512",
@@ -1174,10 +1153,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2601.1002.503/CombinedSolutionBundle.12.2601.1002.503.zip",
-      "fileHash": "68848F4082C3F1B75D303476193E81A4593316DAABB8C45380AFEFAD94E90E78"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2601",
@@ -1225,10 +1201,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2602.1002.501/CombinedSolutionBundle.12.2602.1002.501.zip",
-      "fileHash": "B7109C8067F7C4D99D1B7A956FC911525384B211BB34BAF13BC68E229BD6F628"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2602",
@@ -1280,10 +1253,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2603.1002.502/CombinedSolutionBundle.12.2603.1002.502.zip",
-      "fileHash": "308A2A880982968BD74CA9B8AD48039F06C9F4BC28032AC245721764AEE20291"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2603",
@@ -1344,10 +1314,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2604.1003.1006/CombinedSolutionBundle.12.2604.1003.1006.zip",
-      "fileHash": "4213E03B356463FBEBBF16073F10F2F245D0FCD0ABD1198EEC5D7CCA43CBFC54"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-previous&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-previous&preserve-view=true#features-and-improvements-in-2604",
@@ -1366,7 +1333,7 @@
     "releaseShortened": "2605.1003",
     "baselineRelease": true,
     "endOfSupportDate": "2026-11-24",
-    "supported": true,
+    "supported": false,
     "supersedes": [
       {
         "version": "12.2605.1003.210",
@@ -1385,10 +1352,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2605.1003.1003/CombinedSolutionBundle.12.2605.1003.1003.zip",
-      "fileHash": "ED74E6D94FDB97495D8552E4E0BAA42B9914D7C8EA938EE3EAC35A7C259D4F88"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2605&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2605&preserve-view=true#features-and-improvements-in-2605",
@@ -1410,10 +1374,7 @@
     "supported": true,
     "supersedes": [],
     "features": [],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2606.1003.205/CombinedSolutionBundle.12.2606.1003.205.zip",
-      "fileHash": "9A240D4310E04AE68395201EAE88233EAE6192D1B2DF1B849CBA0ECB80003490"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2606&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2606&preserve-view=true#features-and-improvements-in-2606",
@@ -1470,10 +1431,7 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2607.1003.73/CombinedSolutionBundle.12.2607.1003.73.zip",
-      "fileHash": "90112DA91420ADD41DA39EDB36A42EC5E6698029F841243314AB76883C8AE8D3"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2607&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2607&preserve-view=true#features-and-improvements-in-2607",
@@ -1526,78 +1484,7 @@
         "preview": true
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2608.1003.9/CombinedSolutionBundle.12.2608.1003.9.zip",
-      "fileHash": "150ED78820BE0E8EA75ACF9F1D3F7F375199D98749C1A762134E674CE406FAC4"
-    },
-    "urls": {
-      "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2608&preserve-view=true&tabs=new-deployments",
-      "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2608&preserve-view=true#features-and-improvements-in-2608",
-      "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2608&preserve-view=true"
-    }
-  },
-  {
-    "version": "12.2610.1004.54",
-    "availabilityDate": "2026-11-14",
-    "firstAvailabilityDate": "2026-08-18",
-    "newDeployments": false,
-    "osBuild": "26100.33296",
-    "osVersion": "24H2",
-    "releaseTrain": "2610",
-    "release": "2610.1004.54",
-    "releaseShortened": "2610.1004",
-    "baselineRelease": true,
-    "endOfSupportDate": "2027-02-14",
-    "supported": true,
-    "supersedes": [
-      {
-        "version": "12.2610.1004.50",
-        "availabilityDate": "2026-11-02"
-      },
-      {
-        "version": "12.2610.1004.41",
-        "availabilityDate": "2026-10-22"
-      },
-      {
-        "version": "12.2608.1003.9",
-        "availabilityDate": "2026-09-01"
-      },
-      {
-        "version": "12.2608.1003.8",
-        "availabilityDate": "2026-08-18"
-      }
-    ],
-    "features": [
-      {
-        "title": "Azure Government Arizona region expansion",
-        "summary": "You can now deploy and manage Azure Local deployments using the US Gov Arizona region, providing an additional Azure Government region beyond US Gov Virginia with support up to Impact Level 5 (IL5).",
-        "preview": true
-      },
-      {
-        "title": "Rack aware clusters with SAN",
-        "summary": "Rack aware clusters now support disaggregated SAN deployments, enabling workload protection across two rooms with synchronized storage replication and independent compute and storage management.",
-        "preview": true
-      },
-      {
-        "title": "Disk witness for SAN deployments",
-        "summary": "You can now configure disk witness for SAN deployments directly in the Azure portal deployment wizard, helping enable rack aware clusters with SAN.",
-        "preview": false
-      },
-      {
-        "title": "Composed ISO refresh cadence",
-        "summary": "Composed ISO releases now follow a semiannual cadence aligned with OEM validation and release cycles.",
-        "preview": false
-      },
-      {
-        "title": "Provisioned Machine resources",
-        "summary": "Starting with this release, the Azure portal automatically creates a Provisioned Machine resource for each Azure Arc-enabled server in an Azure Local cluster, using the same resource name. These resources are created…",
-        "preview": false
-      }
-    ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2610.1004.54/CombinedSolutionBundle.12.2610.1004.54.zip",
-      "fileHash": "730CDD48D9DCD38D63A3F38E552FE589FD7C3A1FF8976DE6DCB95F5AC2E26BEE"
-    },
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2608&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2608&preserve-view=true#features-and-improvements-in-2608",
@@ -1630,10 +1517,72 @@
         "preview": false
       }
     ],
-    "solutionUpdate": {
-      "uri": "https://azurestackreleases.download.prss.microsoft.com/dbazure/AzureLocal/CombinedSolutionBundle/12.2609.1003.7/CombinedSolutionBundle.12.2609.1003.7.zip",
-      "fileHash": "C0DD738362B3B44FBA9E801483C297011B706B740A2A5F5482B0A71D0A70F054"
-    },
+    "solutionUpdate": {},
+    "urls": {
+      "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2609&preserve-view=true&tabs=new-deployments",
+      "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2609&preserve-view=true#features-and-improvements-in-2609",
+      "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2609&preserve-view=true"
+    }
+  },
+  {
+    "version": "12.2610.1004.55",
+    "availabilityDate": "2026-11-20",
+    "firstAvailabilityDate": "2026-09-11",
+    "newDeployments": false,
+    "osBuild": "26100.33438",
+    "osVersion": "24H2",
+    "releaseTrain": "2610",
+    "release": "2610.1004.55",
+    "releaseShortened": "2610.1004",
+    "baselineRelease": true,
+    "endOfSupportDate": "2027-03-10",
+    "supported": true,
+    "supersedes": [
+      {
+        "version": "12.2610.1004.54",
+        "availabilityDate": "2026-11-14"
+      },
+      {
+        "version": "12.2610.1004.50",
+        "availabilityDate": "2026-11-02"
+      },
+      {
+        "version": "12.2610.1004.41",
+        "availabilityDate": "2026-10-22"
+      },
+      {
+        "version": "12.2609.1003.7",
+        "availabilityDate": "2026-09-11"
+      }
+    ],
+    "features": [
+      {
+        "title": "Azure Government Arizona region expansion",
+        "summary": "You can now deploy and manage Azure Local deployments using the US Gov Arizona region, providing an additional Azure Government region beyond US Gov Virginia with support up to Impact Level 5 (IL5).",
+        "preview": true
+      },
+      {
+        "title": "Rack aware clusters with SAN",
+        "summary": "Rack aware clusters now support disaggregated SAN deployments, enabling workload protection across two rooms with synchronized storage replication and independent compute and storage management.",
+        "preview": true
+      },
+      {
+        "title": "Disk witness for SAN deployments",
+        "summary": "You can now configure disk witness for SAN deployments directly in the Azure portal deployment wizard, helping enable rack aware clusters with SAN.",
+        "preview": false
+      },
+      {
+        "title": "Composed ISO refresh cadence",
+        "summary": "Composed ISO releases now follow a semiannual cadence aligned with OEM validation and release cycles.",
+        "preview": false
+      },
+      {
+        "title": "Provisioned Machine resources",
+        "summary": "Starting with this release, the Azure portal automatically creates a Provisioned Machine resource for each Azure Arc-enabled server in an Azure Local cluster, using the same resource name. These resources are created…",
+        "preview": false
+      }
+    ],
+    "solutionUpdate": {},
     "urls": {
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2609&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2609&preserve-view=true#features-and-improvements-in-2609",
@@ -1691,6 +1640,34 @@
       "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2610&preserve-view=true&tabs=new-deployments",
       "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2610&preserve-view=true#features-and-improvements-in-2610",
       "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2610&preserve-view=true"
+    }
+  },
+  {
+    "version": "12.2611.1004.9",
+    "availabilityDate": "2026-11-20",
+    "firstAvailabilityDate": "2026-11-20",
+    "newDeployments": false,
+    "osBuild": "26100.33822",
+    "osVersion": "24H2",
+    "releaseTrain": "2611",
+    "release": "2611.1004.9",
+    "releaseShortened": "2611.1004",
+    "baselineRelease": true,
+    "endOfSupportDate": "2027-05-19",
+    "supported": true,
+    "supersedes": [],
+    "features": [
+      {
+        "title": "Simplified GPU management",
+        "summary": "The Azure portal GPU management experience no longer requires running the Edge machine creation script, simplifying setup and reducing manual configuration.",
+        "preview": false
+      }
+    ],
+    "solutionUpdate": {},
+    "urls": {
+      "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2611&preserve-view=true#november-os-security-update-kb5131080-for-azure-local",
+      "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2611&preserve-view=true#features-and-improvements-in-2611",
+      "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2611&preserve-view=true"
     }
   }
 ]

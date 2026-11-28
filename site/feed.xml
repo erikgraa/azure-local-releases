@@ -5,14 +5,23 @@
     <link>https://lifecycle.azl.graa.dev/</link>
     <description>New Azure Local releases and when they reach end of support.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 17 Nov 2026 06:17:32 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 28 Nov 2026 06:34:27 GMT</lastBuildDate>
     <atom:link href="https://lifecycle.azl.graa.dev/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Azure Local 12.2610.1004.54 released</title>
-      <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2608&amp;preserve-view=true#features-and-improvements-in-2608</link>
-      <guid isPermaLink="false">azure-local-12.2610.1004.54</guid>
-      <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-      <description>Azure Local 12.2610.1004.54 (OS build 26100.33296, 24H2) became available on 2026-11-14. End of support: 2027-02-14. Highlights: Azure Government Arizona region expansion; Rack aware clusters with SAN; Disk witness for SAN deployments.</description>
+      <title>Azure Local 12.2611.1004.9 released</title>
+      <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2611&amp;preserve-view=true#features-and-improvements-in-2611</link>
+      <guid isPermaLink="false">azure-local-12.2611.1004.9</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Azure Local 12.2611.1004.9 (OS build 26100.33822, 24H2) became available on 2026-11-20. End of support: 2027-05-19. Highlights: Simplified GPU management.</description>
+      <category>2611</category>
+      <category>24H2</category>
+    </item>
+    <item>
+      <title>Azure Local 12.2610.1004.55 released</title>
+      <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2609&amp;preserve-view=true#features-and-improvements-in-2609</link>
+      <guid isPermaLink="false">azure-local-12.2610.1004.55</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Azure Local 12.2610.1004.55 (OS build 26100.33438, 24H2) became available on 2026-11-20. End of support: 2027-03-10. Highlights: Azure Government Arizona region expansion; Rack aware clusters with SAN; Disk witness for SAN deployments.</description>
       <category>2610</category>
       <category>24H2</category>
     </item>
@@ -267,15 +276,6 @@
       <description>Azure Local 10.2505.0.16 (OS build 25398.1611, 23H2) became available on 2025-05-28. End of support: 2025-11-24. Highlights: Update changes; Ability to upload logs; AKS on Azure Local.</description>
       <category>2505</category>
       <category>23H2</category>
-    </item>
-    <item>
-      <title>Azure Local 12.2504.1001.20 released</title>
-      <link>https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2504&amp;preserve-view=true#features-and-improvements-in-2504</link>
-      <guid isPermaLink="false">azure-local-12.2504.1001.20</guid>
-      <pubDate>Tue, 29 Apr 2025 00:00:00 GMT</pubDate>
-      <description>Azure Local 12.2504.1001.20 (OS build 26100.3775, 24H2) became available on 2025-04-29. End of support: 2025-10-26. Highlights: Registration and deployment changes; Security changes; Azure Local VM changes.</description>
-      <category>2504</category>
-      <category>24H2</category>
     </item>
   </channel>
 </rss>
