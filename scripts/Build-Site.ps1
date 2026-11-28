@@ -160,6 +160,104 @@ try {
 
   $newestFirst = @($releases | Sort-Object -Property @{ Expression = { [DateTime]$_.availabilityDate }; Descending = $true }, @{ Expression = { [Version]$_.version }; Descending = $true })
 
+  $trainKey = { param ($Release) '{0}.{1}' -f ([String]$Release.version).Split('.')[0], $Release.releaseTrain }
+  $releaseKey = { param ($Release) '{0}.{1}' -f ([String]$Release.version).Split('.')[0], $Release.releaseShortened }
+
+  # Keep the old labels, and recover the UIDs of data published before calendarUid was persisted.
+  $legacyKeys = {
+    param ($Items)
+
+    $trainCount = @{}
+    $releaseCount = @{}
+    $keys = @{}
+
+    foreach ($item in $Items) {
+      $trainCount[(& $trainKey $item)] += 1
+      $releaseCount[(& $releaseKey $item)] += 1
+    }
+
+    foreach ($item in $Items) {
+      $keys[[String]$item.version] = if ($trainCount[(& $trainKey $item)] -le 1) { & $trainKey $item }
+        elseif ($releaseCount[(& $releaseKey $item)] -le 1) { & $releaseKey $item }
+        else { [String]$item.version }
+    }
+
+    $keys
+  }
+
+  $labels = & $legacyKeys $releases
+  $previousReleases = @($previous.releases | Where-Object { $null -ne $_ })
+  $previousKeys = & $legacyKeys $previousReleases
+  $publishedUids = @{}
+  $calendarUids = @{}
+  $claimedUids = @{}
+
+  foreach ($item in $previousReleases) {
+    $publishedUids[[String]$item.version] = if ($item.PSObject.Properties['calendarUid']) {
+      if ([String]$item.calendarUid -notmatch '^azure-local-[\w.-]+-eos@releases\.azurelocal\.graa\.dev$') {
+        throw ('Invalid published calendar UID for {0}' -f $item.version)
+      }
+      [String]$item.calendarUid
+    }
+    else {
+      'azure-local-{0}-eos@{1}' -f $previousKeys[[String]$item.version], $uidDomain
+    }
+  }
+
+  # Reserve exact versions first: another row's supersedes list can include a release still present in its own right.
+  foreach ($item in $releases) {
+    if ($publishedUids.ContainsKey([String]$item.version)) {
+      $uid = $publishedUids[[String]$item.version]
+      if ($claimedUids.ContainsKey($uid)) { throw ('Duplicate calendar UID: {0}' -f $uid) }
+      $calendarUids[[String]$item.version] = $uid
+      $claimedUids[$uid] = $true
+    }
+  }
+
+  foreach ($item in $releases) {
+    if ($calendarUids.ContainsKey([String]$item.version)) { continue }
+
+    $ancestors = @($item.supersedes | Where-Object { $null -ne $_ })
+    foreach ($ancestor in $ancestors) {
+      if ([String]$ancestor.version -notmatch '^\d+\.\d{4}\.\d+\.\d+$') {
+        throw ('{0}: supersedes must contain objects with a valid version' -f $item.version)
+      }
+    }
+
+    $predecessors = @($previousReleases | Where-Object {
+      $_.version -in $ancestors.version -and
+      -not $calendarUids.ContainsKey([String]$_.version)
+    })
+
+    # Support periods can be corrected upstream; use them only to disambiguate overlapping histories.
+    if ($predecessors.Count -gt 1) {
+      $samePeriod = @($predecessors | Where-Object {
+        ([DateTime]$_.firstAvailabilityDate) -eq ([DateTime]$item.firstAvailabilityDate)
+      })
+      if ($samePeriod.Count -eq 1) { $predecessors = $samePeriod }
+    }
+
+    if ($predecessors.Count -gt 1) {
+      throw ('Ambiguous calendar identity for {0}: multiple published releases were superseded' -f $item.version)
+    }
+
+    if ($predecessors.Count -eq 1) {
+      $uid = $publishedUids[[String]$predecessors[0].version]
+    }
+    else {
+      # A fresh identity must not depend on build increments, input order or how many rows share a train.
+      $origin = @([String]$item.version) + @($ancestors | ForEach-Object { [String]$_.version }) |
+        Sort-Object { [Version]$_ } | Select-Object -First 1
+      $uid = 'azure-local-{0}-{1}-{2}-eos@{3}' -f (& $releaseKey $item), $item.firstAvailabilityDate, $origin, $uidDomain
+    }
+
+    if ($claimedUids.ContainsKey($uid)) {
+      throw ('Ambiguous calendar identity for {0}: UID {1} is already assigned' -f $item.version, $uid)
+    }
+    $calendarUids[[String]$item.version] = $uid
+    $claimedUids[$uid] = $true
+  }
+
   $trains = @($releases | Group-Object -Property releaseTrain | Sort-Object -Property Name -Descending | ForEach-Object {
     $group = @($_.Group)
 
@@ -182,7 +280,10 @@ try {
     }
     'newDeployments' = @($releases | Where-Object { $_.newDeployments } | ForEach-Object { $_.version })
     'trains' = $trains
-    'releases' = $newestFirst
+    'releases' = @($newestFirst | ForEach-Object {
+      $_ | Select-Object -Property * -ExcludeProperty calendarUid |
+        Add-Member -NotePropertyName calendarUid -NotePropertyValue $calendarUids[[String]$_.version] -PassThru
+    })
   }
 
   $dataJson = ($data | ConvertTo-Json -Depth 8) + "`n"
@@ -309,28 +410,6 @@ try {
     $out.ToString()
   }
 
-  # A release is identified by its major version and train (12.2610) rather than its build, which changes when a later build supersedes it.
-  # The few trains with several separate releases (10.2411.0, 10.2411.1, ...) are told apart by the release (and, if needed, the build).
-  $trainKey = { param ($Release) '{0}.{1}' -f ([String]$Release.version).Split('.')[0], $Release.releaseTrain }
-  $releaseKey = { param ($Release) '{0}.{1}' -f ([String]$Release.version).Split('.')[0], $Release.releaseShortened }
-
-  $trainCount = @{}
-  $releaseCount = @{}
-
-  foreach ($_release in $releases) {
-    $trainCount[(& $trainKey $_release)] += 1
-    $releaseCount[(& $releaseKey $_release)] += 1
-  }
-
-  $eventKey = {
-    param ($Release)
-
-    if ($trainCount[(& $trainKey $Release)] -le 1) { return (& $trainKey $Release) }
-    if ($releaseCount[(& $releaseKey $Release)] -le 1) { return (& $releaseKey $Release) }
-
-    [String]$Release.version
-  }
-
   $stamp = $generatedAt.ToString('yyyyMMddTHHmmssZ')
 
   $newCalendar = {
@@ -354,7 +433,7 @@ try {
     )) { $lines.Add($line) }
 
     foreach ($_release in ($releases | Sort-Object -Property endOfSupportDate, version)) {
-      $key = & $eventKey $_release
+      $key = $labels[[String]$_release.version]
       $end = [DateTime]::ParseExact($_release.endOfSupportDate, 'yyyy-MM-dd', $invariant)
       $title = 'Azure Local {0}' -f $key
 
@@ -362,7 +441,7 @@ try {
 
       foreach ($line in @(
         'BEGIN:VEVENT'
-        ('UID:azure-local-{0}-eos@{1}' -f $key, $uidDomain)
+        ('UID:{0}' -f $calendarUids[[String]$_release.version])
         ('DTSTAMP:{0}' -f $stamp)
         ('LAST-MODIFIED:{0}' -f $stamp)
         ('DTSTART;VALUE=DATE:{0}' -f $end.ToString('yyyyMMdd'))
