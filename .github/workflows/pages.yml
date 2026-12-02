@@ -189,6 +189,10 @@ jobs:
           echo "data_updated=$(jq -r '.generatedAt' site/data/releases.json)" >> "$GITHUB_OUTPUT"
           echo "created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          version=$(tr -d '[:space:]' < VERSION)
+          if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then echo "::error::VERSION is not semver: $version"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minor=${version%.*}" >> "$GITHUB_OUTPUT"
           echo "short_sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-qemu-action@v4
@@ -205,7 +209,7 @@ jobs:
             REVISION=${{ github.sha }}
             CREATED=${{ steps.meta.outputs.created }}
             DATA_UPDATED=${{ steps.meta.outputs.data_updated }}
-            VERSION=${{ steps.meta.outputs.date }}
+            VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -233,13 +237,15 @@ jobs:
           sbom: true
           tags: |
             ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.minor }}
             ${{ env.IMAGE }}:${{ steps.meta.outputs.date }}
             ${{ env.IMAGE }}:${{ steps.meta.outputs.short_sha }}
           build-args: |
             REVISION=${{ github.sha }}
             CREATED=${{ steps.meta.outputs.created }}
             DATA_UPDATED=${{ steps.meta.outputs.data_updated }}
-            VERSION=${{ steps.meta.outputs.date }}
+            VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
 
       - uses: actions/attest-build-provenance@v4

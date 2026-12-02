@@ -170,12 +170,13 @@ The container does not use volumes, so no SELinux relabeling (`:Z`) is needed. `
 | Tag | Meaning |
 | --- | --- |
 | `latest` | The newest published site |
+| `X.Y.Z` / `X.Y` | The site version from [`VERSION`](VERSION) (for example `0.9.0` and `0.9`), with the newest data for that version |
 | `YYYY-MM-DD` | The build date (UTC), handy for pinning |
 | `<short sha>` | The commit the image was built from |
 
 - **Rebuilt** after the daily data refresh (06:00 UTC), but only when the data changed, so `latest` always matches what the website serves. It is also rebuilt on manual runs and when `site/`, the `Dockerfile` or `container/` change on `main`. Pull regularly (or use a tool such as Watchtower) to stay current.
 - **Platforms:** `linux/amd64` and `linux/arm64`. Images carry an SBOM and build provenance attestation (`gh attestation verify oci://ghcr.io/erikgraa/azure-local-releases:latest --owner erikgraa`).
-- **Labels:** the standard `org.opencontainers.image.*` labels, plus `dev.graa.azl.data-updated` with the `generatedAt` timestamp of the data in the image.
+- **Labels:** the standard `org.opencontainers.image.*` labels (`version` is the site version), plus `dev.graa.azl.data-updated` with the `generatedAt` timestamp of the data in the image.
 - **Behind a reverse proxy:** terminate TLS in the proxy and forward to port 8080. All paths are relative, so the site also works under a sub-path if the proxy strips the prefix. Responses already carry cache headers (data, feeds, calendars and the service worker are always revalidated) and security headers.
 - **Offline and air-gapped:** nothing is fetched at runtime. Run `docker save` on a connected machine, move the archive and `docker load` it. The data only changes when you load a newer image. The *Microsoft release information* links in the page still point to the internet.
 - **Build it yourself:** `docker build -t azure-local-lifecycle .` (or `podman build`) bakes in whatever is in `site/`. Run `./scripts/test-container.sh` against the running container to smoke test it.
@@ -230,7 +231,7 @@ Invoke-Pester ./tests             # offline tests (Pester 5), also run by the wo
 
 ### Versioning
 
-The site follows [semantic versioning](https://semver.org/), starting at 0.9.0. The [`VERSION`](VERSION) file is the single source of truth. The site footer shows the version and links to its GitHub release, and releases are tagged `vX.Y.Z`. A Pester test fails if the footer and `VERSION` disagree, so bump both together. Daily data refreshes do not change the version.
+The site follows [semantic versioning](https://semver.org/), starting at 0.9.0. The [`VERSION`](VERSION) file is the single source of truth. The site footer shows the version and links to its GitHub release, and releases are tagged `vX.Y.Z`. A Pester test fails if the footer and `VERSION` disagree, so bump both together. Daily data refreshes do not change the version. The container image is also tagged with the version (`X.Y.Z` and `X.Y`), and those tags move to the newest data, so pin a date tag or a digest if you need a fixed data set.
 
 ### Deployment
 
