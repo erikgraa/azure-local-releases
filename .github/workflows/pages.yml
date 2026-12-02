@@ -8,6 +8,7 @@ on:
       - scripts/**
       - site/**
       - tests/**
+      - VERSION
       - Dockerfile
       - container/**
       - scripts/test-container.sh
@@ -20,6 +21,7 @@ on:
       - scripts/**
       - site/**
       - tests/**
+      - VERSION
       - Dockerfile
       - container/**
       - .github/workflows/pages.yml

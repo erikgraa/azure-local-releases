@@ -3,27 +3,32 @@
 
   const DAY = 864e5;
   const ENDING_DAYS = 60;
+  const MINE_KEY = 'mine';
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = u => (/^https:\/\//.test(u || '') ? esc(u) : '');
   const parseDate = iso => { const p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
   const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtMonth = d => d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
   const today = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
-  const STATUS = { sup: 'Supported', end: 'Ending soon', eol: 'End of support' };
+  const STATUS = { sup: 'Supported', end: 'Ending soon', eol: 'Out of support' };
 
   let releases = [];
+  let trains = [];
   let recommended = null;
-  const state = { q: '', os: '', retired: false };
+  let latest = null;
+  const state = { q: '', os: '', retired: false, range: '12' };
 
   // Status and countdowns are calculated in the browser so they stay correct between daily data refreshes
-  function enrich(r) {
-    const first = parseDate(r.firstAvailabilityDate);
-    const eol = parseDate(r.endOfSupportDate);
+  function withStatus(obj, firstIso, eolIso) {
+    const first = parseDate(firstIso);
+    const eol = parseDate(eolIso);
     const daysLeft = Math.round((eol - today) / DAY);
-    return Object.assign({}, r, { first, eol, daysLeft, status: daysLeft < 0 ? 'eol' : daysLeft <= ENDING_DAYS ? 'end' : 'sup' });
+    return Object.assign({}, obj, { first, eol, daysLeft, status: daysLeft < 0 ? 'eol' : daysLeft <= ENDING_DAYS ? 'end' : 'sup' });
   }
 
   function compareVersions(a, b) {
@@ -41,134 +46,224 @@
     return plural(Math.round(days / 365.25 * 10) / 10, 'year');
   }
 
-  function leftText(r) {
-    if (r.daysLeft < 0) return 'ended ' + span(-r.daysLeft) + ' ago';
-    if (r.daysLeft === 0) return 'ends today';
-    return span(r.daysLeft) + ' left';
+  function leftText(x) {
+    if (x.daysLeft < 0) return 'ended ' + span(-x.daysLeft) + ' ago';
+    if (x.daysLeft === 0) return 'ends today';
+    return span(x.daysLeft) + ' left';
   }
 
-  function statusHtml(r) {
-    return '<span class="status st-' + r.status + '"><span class="label">' + STATUS[r.status] + '</span><small>' + esc(leftText(r)) + '</small></span>';
+  const elapsed = x => clamp((today - x.first) / (x.eol - x.first) * 100, 0, 100);
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
   // ---- summary ----
-  function renderFacts() {
-    const R = recommended;
-    $('fact-rec').innerHTML = esc(R.version) + '<span class="sub">Release ' + esc(R.releaseTrain) + ', supported until ' + fmt(R.eol) + '</span>';
-
-    const next = releases.filter(r => r.status !== 'eol').sort((a, b) => a.eol - b.eol)[0];
-    $('fact-next').innerHTML = next
-      ? 'Release ' + esc(next.releaseTrain) + ', ' + fmt(next.eol) + '<span class="sub">' + esc(leftText(next)) + '</span>'
-      : 'None';
+  function renderStats() {
+    const supported = trains.filter(t => t.status !== 'eol');
+    const next = supported.slice().sort((a, b) => a.eol - b.eol)[0];
+    const stat = (cls, icon, k, v, s) => '<div class="card stat ' + cls + '"><span class="k"><svg class="icon" aria-hidden="true"><use href="#i-' + icon + '"/></svg>' + k + '</span><span class="v">' + v + '</span><span class="s">' + s + '</span></div>';
+    $('stats').innerHTML =
+      stat('highlight', 'star', 'Recommended for new deployments', esc(recommended.releaseTrain), '<span class="mono">' + esc(recommended.version) + '</span>, supported until ' + fmt(recommended.eol)) +
+      stat('', 'rocket', 'Latest release', esc(latest.releaseTrain), 'Released ' + fmt(latest.first)) +
+      stat(next && next.status === 'end' ? 'warn' : '', 'clock', 'Next end of support',
+        next ? esc(next.releaseTrain) + ' <small>' + esc(leftText(next)) + '</small>' : 'None',
+        next ? fmt(next.eol) : '') +
+      stat('', 'layers', 'Supported trains', String(supported.length),
+        supported.length ? esc(supported[supported.length - 1].releaseTrain) + ' to ' + esc(supported[0].releaseTrain) : '');
   }
 
   // ---- version checker ----
   function renderChecker() {
-    const option = r => '<option value="' + esc(r.version) + '">' + esc(r.version) + ' (' + esc(r.releaseTrain) + ')</option>';
+    const option = r => '<option value="' + esc(r.version) + '">' + esc(r.releaseTrain) + ' · ' + esc(r.version) + '</option>';
     const sorted = releases.slice().sort((a, b) => compareVersions(b.version, a.version));
-    $('mine').innerHTML = '<option value="">Select a version</option>' +
+    $('mine').innerHTML = '<option value="">Select your build…</option>' +
       '<optgroup label="In support">' + sorted.filter(r => r.status !== 'eol').map(option).join('') + '</optgroup>' +
       '<optgroup label="Out of support">' + sorted.filter(r => r.status === 'eol').map(option).join('') + '</optgroup>';
-    $('mine').addEventListener('change', () => { setVerdict(); saveState(); updateChips(); });
-    renderChips(sorted.filter(r => r.status !== 'eol'));
+
+    // One-click buttons for the newest build of each supported train, kept in sync with the dropdown
+    const supported = trains.filter(t => t.status !== 'eol' && t.rs.length);
+    $('quick').insertAdjacentHTML('beforeend', supported.map(t => {
+      const v = t.rs[0].version;
+      return '<button type="button" class="chip" data-version="' + esc(v) + '" aria-pressed="false" title="' + esc(v) + '" aria-label="' + esc(t.releaseTrain + ' (' + v + ')') + '">' + esc(t.releaseTrain) + '</button>';
+    }).join(''));
+    $('quick').hidden = supported.length === 0;
   }
 
-  // One-click buttons for the supported releases, kept in sync with the dropdown
-  function renderChips(supported) {
-    const group = $('chips');
-    group.innerHTML = supported.map(r => {
-      const duplicate = supported.filter(x => x.releaseTrain === r.releaseTrain).length > 1;
-      const label = duplicate ? r.version.split('.').slice(0, 2).join('.') : r.releaseTrain;
-      return '<button type="button" class="chip" data-version="' + esc(r.version) + '" aria-pressed="false" title="' + esc(r.version) + '" aria-label="' + esc(label + ' (' + r.version + ')') + '">' + esc(label) + '</button>';
-    }).join('');
-    group.hidden = supported.length === 0;
-    group.addEventListener('click', e => {
-      const btn = e.target.closest('button.chip');
-      if (!btn) return;
-      $('mine').value = $('mine').value === btn.dataset.version ? '' : btn.dataset.version;
-      setVerdict(); saveState(); updateChips();
-    });
-  }
-
-  function updateChips() {
-    $('chips').querySelectorAll('button.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === $('mine').value)));
-  }
-
-  function setVerdict() {
-    const r = releases.find(x => x.version === $('mine').value);
-    const el = $('verdict');
-    if (!r) { el.innerHTML = ''; return; }
-    const target = '<b>' + esc(recommended.releaseTrain) + '</b>';
-    el.innerHTML = {
-      sup: 'Supported until <b>' + fmt(r.eol) + '</b> (' + esc(leftText(r)) + ').',
-      end: 'Support ends <b>' + fmt(r.eol) + '</b> (' + esc(leftText(r)) + '). Plan your update to ' + target + '.',
-      eol: '<b>Out of support</b> since ' + fmt(r.eol) + '. Update to ' + target + '. Microsoft Support can only help you update to a supported version.'
-    }[r.status];
-  }
-
-  // ---- table ----
-  function detailHtml(r) {
-    const features = (Array.isArray(r.features) ? r.features : []).filter(f => f && f.title);
-    const u = r.urls || {};
-    const notes = safeUrl(u.news);
-    const links = [['What\u2019s new', u.news], ['Security update', u.security], ['Known issues', u.issues]]
-      .filter(l => safeUrl(l[1])).map(l => '<a href="' + safeUrl(l[1]) + '" rel="noopener">' + l[0] + '</a>');
-    const zip = r.solutionUpdate && safeUrl(r.solutionUpdate.uri);
-    if (zip) links.push('<a href="' + zip + '" rel="noopener">Update ZIP</a>');
-
-    const featureHtml = features.length
-      ? '<ul>' + features.map(f => '<li><b>' + esc(f.title) + '</b>' + (f.preview ? '<span class="tag">Preview</span>' : '') +
-        (f.summary ? '<span>' + esc(f.summary) + '</span>' : '') + '</li>').join('') + '</ul>'
-      : '<p class="muted">No feature highlights are listed for this release.' + (notes ? ' See the <a href="' + notes + '" rel="noopener">release notes</a>.' : '') + '</p>';
-
-    const builds = [r.version + '  ' + r.availabilityDate].concat((r.supersedes || []).map(b => b.version + '  ' + b.availabilityDate));
-
-    return '<div class="cols"><div><h3>Features</h3>' + featureHtml + '</div>' +
-      '<div><h3>Build</h3><p>OS build <b>' + esc(r.osBuild) + '</b> (' + esc(r.osVersion) + ')' + (r.newDeployments ? '<br>Recommended for new deployments' : '') + '</p>' +
-      '<ul class="builds">' + builds.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>' +
-      (links.length ? '<div class="links">' + links.join('') + '</div>' : '') + '</div></div>';
-  }
-
-  function matches(r) {
-    if (!state.retired && r.status === 'eol') return false;
-    if (state.os && r.osVersion !== state.os) return false;
-    const hay = [r.version, r.releaseTrain, r.osBuild, r.osVersion].join(' ').toLowerCase();
-    return state.q.toLowerCase().split(/\s+/).filter(Boolean).every(t => t.indexOf('train:') === 0 ? r.releaseTrain === t.slice(6) : hay.indexOf(t) !== -1);
-  }
-
-  function draw() {
-    const list = releases.filter(matches).sort((a, b) => b.first - a.first || compareVersions(b.version, a.version));
-
-    $('rows').innerHTML = list.map(r =>
-      '<tr class="row" tabindex="0" aria-expanded="false" data-v="' + esc(r.version) + '">' +
-      '<td class="rel">' + esc(r.releaseTrain) + '</td>' +
-      '<td class="mono">' + esc(r.version) + '</td>' +
-      '<td class="date">' + fmt(r.first) + '</td>' +
-      '<td class="date">' + fmt(r.eol) + '</td>' +
-      '<td>' + statusHtml(r) + '</td></tr>' +
-      '<tr class="detail" hidden><td colspan="5">' + detailHtml(r) + '</td></tr>').join('');
-
-    $('empty').hidden = list.length > 0;
-    $('count').textContent = list.length + ' of ' + releases.length + ' releases' + (state.retired ? '' : ' (retired releases hidden)');
+  function setMine(version) {
+    $('mine').value = version;
+    try { localStorage.setItem(MINE_KEY, version); } catch (e) { /* not remembered */ }
+    setVerdict();
     saveState();
   }
 
-  function toggle(row) {
-    const open = row.getAttribute('aria-expanded') !== 'true';
-    row.setAttribute('aria-expanded', String(open));
-    row.nextElementSibling.hidden = !open;
+  function setVerdict() {
+    const v = $('mine').value;
+    $('quick').querySelectorAll('button.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.version === v)));
+    const r = releases.find(x => x.version === v);
+    const el = $('verdict');
+    if (!r) { el.className = 'verdict'; el.innerHTML = ''; return; }
+
+    const title = { sup: 'You\u2019re supported', end: 'Support ends soon', eol: 'Out of support' }[r.status];
+    const big = r.daysLeft < 0 ? (-r.daysLeft) + '<small>' + (r.daysLeft === -1 ? 'day' : 'days') + ' ago</small>' : r.daysLeft + '<small>' + (r.daysLeft === 1 ? 'day' : 'days') + ' left</small>';
+    const msg = {
+      sup: 'Supported until <b>' + fmt(r.eol) + '</b>.',
+      end: 'Support ends <b>' + fmt(r.eol) + '</b>. Plan your update now.',
+      eol: 'Support ended <b>' + fmt(r.eol) + '</b>. Microsoft Support can only help you update to a supported version.'
+    }[r.status];
+    let path = '';
+    if (r.releaseTrain !== latest.releaseTrain) {
+      const alt = recommended.releaseTrain !== latest.releaseTrain ? ' · or ' + esc(recommended.releaseTrain) + ' for new deployments' : '';
+      path = '<div class="path"><span class="muted">Update path</span><span class="step">' + esc(r.releaseTrain) + '</span><span aria-hidden="true">→</span><span class="visually-hidden">to</span><span class="step to">' + esc(latest.releaseTrain) + '</span><span class="muted">latest' + alt + '</span></div>';
+    }
+
+    el.className = 'verdict ' + r.status;
+    el.innerHTML = '<div class="head"><span class="title">' + title + '</span><span class="big">' + big + '</span></div>' +
+      '<div class="life ' + r.status + '" role="img" aria-label="' + Math.round(elapsed(r)) + '% of the support period has passed"><i style="width:' + elapsed(r).toFixed(1) + '%"></i></div>' +
+      '<div class="life-legend"><span>Released ' + fmt(r.first) + '</span><span>' + fmt(r.eol) + '</span></div>' +
+      '<p>' + msg + '</p>' + path;
+  }
+
+  // ---- timeline ----
+  function renderTimeline() {
+    if (!trains.length) return;
+    const months = state.range === 'all' ? 0 : Number(state.range);
+    const earliest = new Date(Math.min.apply(null, trains.map(t => t.first)));
+    const start = months ? new Date(today.getFullYear(), today.getMonth() - months + 3, 1) : new Date(earliest.getFullYear(), earliest.getMonth(), 1);
+    const maxEol = new Date(Math.max.apply(null, trains.map(t => t.eol)));
+    const end = new Date(maxEol.getFullYear(), maxEol.getMonth() + 1, 1);
+    const pct = d => (d - start) / (end - start) * 100;
+    const list = trains.filter(t => t.eol >= start).slice().reverse();
+
+    const days = (end - start) / DAY;
+    const step = days > 900 ? 6 : days > 500 ? 3 : 1;
+    let ticks = '', grid = '';
+    for (let d = new Date(start); d <= end; d = new Date(d.getFullYear(), d.getMonth() + step, 1)) {
+      ticks += '<span style="left:' + pct(d).toFixed(2) + '%">' + fmtMonth(d) + '</span>';
+      grid += '<div class="tl-grid" style="left:' + pct(d).toFixed(2) + '%"></div>';
+    }
+
+    $('tl').innerHTML = '<div class="tl-axis" aria-hidden="true">' + ticks + '</div><div class="tl-rows">' +
+      '<div class="tl-layer" aria-hidden="true">' + grid + '<div class="tl-today" style="left:' + pct(today).toFixed(2) + '%"><b>Today</b></div></div>' +
+      list.map(t => {
+        const l = Math.max(0, pct(t.first)), w = pct(t.eol) - l;
+        const isRec = t.releaseTrain === recommended.releaseTrain;
+        const label = 'Release ' + t.releaseTrain + ', ' + fmt(t.first) + ' to ' + fmt(t.eol) + ', ' + STATUS[t.status] + (isRec ? ', recommended for new deployments' : '');
+        return '<div class="tl-row"><div class="lbl">' + esc(t.releaseTrain) + '<em>' + esc(t.os) + '</em></div><div class="tl-track">' +
+          '<button type="button" class="tl-bar ' + t.status + (isRec ? ' rec' : '') + '" data-train="' + esc(t.releaseTrain) + '" style="left:' + l.toFixed(2) + '%;width:' + w.toFixed(2) + '%" title="' + esc(t.releaseTrain + ': ' + fmt(t.first) + ' → ' + fmt(t.eol)) + '" aria-label="' + esc(label) + '">' +
+          (t.status === 'eol' ? '' : t.daysLeft + 'd left') + '</button></div></div>';
+      }).join('') + '</div>';
+  }
+
+  function jumpTo(train) {
+    let el = $('train-' + train);
+    if (!el) {
+      const t = trains.find(x => x.releaseTrain === train);
+      if (t && !matches(t)) {
+        state.q = ''; state.os = '';
+        $('q').value = '';
+        pressSeg($('os'), b => b.dataset.os === '');
+        draw();
+      }
+      el = $('train-' + train);
+    }
+    if (!el) {
+      $('retired').open = true;
+      el = $('row-' + train);
+    }
+    if (!el) return;
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1400);
+  }
+
+  // ---- release trains ----
+  // Numeric terms match whole version segments, so 2610 finds release 2610 and not OS build 26100.x
+  function matches(t) {
+    if (state.os && t.osVersions.indexOf(state.os) === -1) return false;
+    const hay = [t.releaseTrain, t.os].concat(...t.rs.map(r => [r.version, r.osBuild, r.osVersion].concat((r.supersedes || []).map(s => s.version), (r.features || []).map(f => (f && f.title || '') + ' ' + (f && f.summary || ''))))).join(' ').toLowerCase();
+    const tokens = hay.split(/[\s.,;:()]+/);
+    return state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => {
+      if (w.indexOf('train:') === 0) return t.releaseTrain === w.slice(6);
+      if (/^\d+$/.test(w)) return tokens.indexOf(w) !== -1;
+      return hay.indexOf(w) !== -1;
+    });
+  }
+
+  function features(t) {
+    const seen = {};
+    return [].concat(...t.rs.map(r => Array.isArray(r.features) ? r.features : [])).filter(f => f && f.title && !seen[f.title] && (seen[f.title] = true));
+  }
+
+  function cardHtml(t) {
+    const r0 = t.rs[0] || {};
+    const feats = features(t);
+    const u = r0.urls || {};
+    const links = [['What\u2019s new', u.news], ['Security update', u.security], ['Known issues', u.issues]]
+      .filter(l => safeUrl(l[1])).map(l => '<a href="' + safeUrl(l[1]) + '" rel="noopener">' + l[0] + '<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>');
+    const zip = r0.solutionUpdate && safeUrl(r0.solutionUpdate.uri);
+    if (zip) links.push('<a href="' + zip + '" rel="noopener">Update ZIP<svg class="icon" aria-hidden="true"><use href="#i-ext"/></svg></a>');
+    const isRec = t.rs.some(r => r.version === recommended.version);
+    const builds = [];
+    t.rs.forEach(r => {
+      builds.push({ version: r.version, date: r.availabilityDate });
+      (r.supersedes || []).forEach(s => builds.push({ version: s.version, date: s.availabilityDate, superseded: true }));
+    });
+
+    const featureHtml = feats.length
+      ? '<ul class="feats">' + feats.slice(0, 3).map(f => '<li><span><b>' + esc(f.title) + '</b>' + (f.preview ? '<span class="tag">Preview</span>' : '') + '</span></li>').join('') + '</ul>' +
+        (feats.length > 3 ? '<span class="more">+ ' + plural(feats.length - 3, 'more highlight') + (safeUrl(u.news) ? ' in the <a href="' + safeUrl(u.news) + '" rel="noopener">release notes</a>' : '') + '</span>' : '')
+      : '<span class="more">No feature highlights are listed for this release.' + (safeUrl(u.news) ? ' See the <a href="' + safeUrl(u.news) + '" rel="noopener">release notes</a>.' : '') + '</span>';
+
+    return '<article class="card train" id="train-' + esc(t.releaseTrain) + '" aria-labelledby="train-title-' + esc(t.releaseTrain) + '">' +
+      '<div class="top"><h3 id="train-title-' + esc(t.releaseTrain) + '">' + esc(t.releaseTrain) + '<small>OS ' + esc(t.os) + (r0.osBuild ? ' · build ' + esc(r0.osBuild) : '') + '</small></h3>' +
+      '<div class="pills">' + (t === latest ? '<span class="pill latest">Latest</span>' : '') + (isRec ? '<span class="pill rec">Recommended</span>' : '') + '<span class="pill ' + t.status + '">' + STATUS[t.status] + '</span></div></div>' +
+      '<dl class="dates"><div><dt>Released</dt><dd>' + fmt(t.first) + '</dd></div><div><dt>Ends</dt><dd>' + fmt(t.eol) + '</dd></div><div><dt>Left</dt><dd class="' + t.status + '">' + esc(span(t.daysLeft)) + '</dd></div></dl>' +
+      '<div class="life ' + t.status + '" role="img" aria-label="' + Math.round(elapsed(t)) + '% of the support period has passed"><i style="width:' + elapsed(t).toFixed(1) + '%"></i></div>' +
+      '<div class="builds" role="group" aria-label="Builds">' + builds.map(b => '<button type="button" class="build" data-copy="' + esc(b.version) + '" title="' + esc((b.superseded ? 'Superseded build, released ' : 'Released ') + fmt(parseDate(b.date)) + ' · click to copy') + '">' + esc(b.version) + '</button>').join('') + '</div>' +
+      featureHtml +
+      (links.length ? '<div class="card-links">' + links.join('') + '</div>' : '') +
+      '</article>';
+  }
+
+  function draw() {
+    const shown = trains.filter(matches);
+    const live = shown.filter(t => t.status !== 'eol');
+    const dead = shown.filter(t => t.status === 'eol');
+    const totalLive = trains.filter(t => t.status !== 'eol').length;
+    const filtered = state.q || state.os;
+
+    $('trains').innerHTML = live.map(cardHtml).join('') || '<p class="empty">No supported release trains match.</p>';
+    $('count').textContent = (filtered ? live.length + ' of ' + totalLive : totalLive) + ' supported ' + (totalLive === 1 ? 'train' : 'trains') +
+      (filtered ? ' match' : ' · six months of support from first availability');
+    $('retired-sum').textContent = 'Out of support · ' + plural(dead.length, 'train');
+    $('retired-rows').innerHTML = dead.map(t =>
+      '<tr id="row-' + esc(t.releaseTrain) + '"><td><b>' + esc(t.releaseTrain) + '</b></td><td class="mono">' + t.rs.map(r => esc(r.version)).join(', ') + '</td><td>' + esc(t.os) + '</td><td>' + fmt(t.first) + '</td><td>' + fmt(t.eol) + ' <span class="muted">(' + esc(span(-t.daysLeft)) + ' ago)</span></td></tr>'
+    ).join('') || '<tr><td colspan="5" class="muted">No out of support trains match.</td></tr>';
+    saveState();
   }
 
   // ---- URL state ----
+  function pressSeg(group, isPressed) {
+    group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(isPressed(b))));
+  }
+
   function loadState() {
     const p = new URLSearchParams(location.search);
     state.q = p.get('q') || '';
     state.os = p.get('os') === '24H2' || p.get('os') === '23H2' ? p.get('os') : '';
     state.retired = p.get('retired') === '1';
     $('q').value = state.q;
-    $('os').value = state.os;
-    $('retired').checked = state.retired;
-    return p.get('mine') || '';
+    pressSeg($('os'), b => b.dataset.os === state.os);
+    $('retired').open = state.retired;
+    let mine = p.get('mine') || '';
+    if (!mine) { try { mine = localStorage.getItem(MINE_KEY) || ''; } catch (e) { /* ignore */ } }
+    return mine;
   }
 
   function saveState() {
@@ -178,36 +273,81 @@
     if (state.retired) p.set('retired', '1');
     if ($('mine').value) p.set('mine', $('mine').value);
     const qs = p.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
 
   function bind() {
-    $('q').addEventListener('input', e => { state.q = e.target.value.trim(); draw(); });
-    $('os').addEventListener('change', e => { state.os = e.target.value; draw(); });
-    $('retired').addEventListener('change', e => { state.retired = e.target.checked; draw(); });
-    $('rows').addEventListener('click', e => {
-      if (e.target.closest('a')) return;
-      const row = e.target.closest('tr.row');
-      if (row) toggle(row);
+    $('mine').addEventListener('change', e => setMine(e.target.value));
+    $('quick').addEventListener('click', e => {
+      const b = e.target.closest('button.chip');
+      if (b) setMine($('mine').value === b.dataset.version ? '' : b.dataset.version);
     });
-    $('rows').addEventListener('keydown', e => {
-      const row = e.target.closest('tr.row');
-      if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(row); }
+    $('q').addEventListener('input', e => { state.q = e.target.value.trim(); draw(); });
+    $('os').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.os = b.dataset.os;
+      pressSeg($('os'), x => x === b);
+      draw();
+    });
+    $('range').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.range = b.dataset.r;
+      pressSeg($('range'), x => x === b);
+      renderTimeline();
+    });
+    $('tl').addEventListener('click', e => {
+      const b = e.target.closest('.tl-bar');
+      if (b) jumpTo(b.dataset.train);
+    });
+    $('retired').addEventListener('toggle', () => { state.retired = $('retired').open; if (releases.length) saveState(); });
+    document.addEventListener('click', e => {
+      const c = e.target.closest('[data-copy]');
+      if (!c) return;
+      const text = c.classList.contains('build') ? c.dataset.copy : new URL(c.dataset.copy, location.href).href;
+      if (!navigator.clipboard) { toast('Copying is not available here'); return; }
+      navigator.clipboard.writeText(text).then(() => toast('Copied ' + text), () => toast('Could not copy'));
     });
   }
 
+  function buildTrains(data) {
+    const source = Array.isArray(data.trains) && data.trains.length ? data.trains : Object.values(releases.reduce((acc, r) => {
+      const t = acc[r.releaseTrain] || (acc[r.releaseTrain] = { releaseTrain: r.releaseTrain, osVersions: [], firstAvailabilityDate: r.firstAvailabilityDate, endOfSupportDate: r.endOfSupportDate });
+      if (t.osVersions.indexOf(r.osVersion) === -1) t.osVersions.push(r.osVersion);
+      if (r.firstAvailabilityDate < t.firstAvailabilityDate) t.firstAvailabilityDate = r.firstAvailabilityDate;
+      if (r.endOfSupportDate > t.endOfSupportDate) t.endOfSupportDate = r.endOfSupportDate;
+      return acc;
+    }, {}));
+    return source.map(t => {
+      const rs = releases.filter(r => r.releaseTrain === t.releaseTrain).sort((a, b) => compareVersions(b.version, a.version));
+      const osVersions = Array.isArray(t.osVersions) ? t.osVersions : [];
+      return withStatus(Object.assign({}, t, { rs, osVersions, os: osVersions.join(' + ') }), t.firstAvailabilityDate, t.endOfSupportDate);
+    }).sort((a, b) => b.first - a.first || b.releaseTrain.localeCompare(a.releaseTrain));
+  }
+
   function init(data) {
-    releases = data.releases.map(enrich);
-    recommended = releases.filter(r => r.newDeployments)[0] || releases.slice().sort((a, b) => compareVersions(b.version, a.version))[0];
+    releases = data.releases.map(r => withStatus(r, r.firstAvailabilityDate, r.endOfSupportDate));
+    trains = buildTrains(data);
+    const rec = Array.isArray(data.newDeployments) ? data.newDeployments : [];
+    recommended = releases.find(r => rec.indexOf(r.version) !== -1) || releases.find(r => r.newDeployments) || releases.slice().sort((a, b) => compareVersions(b.version, a.version))[0];
+    latest = trains[0];
 
-    if (data.generatedAt) $('updated').textContent = 'Data last changed ' + fmt(new Date(data.generatedAt));
+    if (data.generatedAt) {
+      const g = new Date(data.generatedAt);
+      const ago = Math.max(0, Math.round((today - new Date(g.getFullYear(), g.getMonth(), g.getDate())) / DAY));
+      $('updated').textContent = 'Data last changed ' + fmt(g) + '.';
+      $('fresh').textContent = 'Data changed ' + (ago === 0 ? 'today' : ago === 1 ? 'yesterday' : ago + ' days ago');
+      $('fresh').title = 'The release data last changed on ' + fmt(g) + '. It is checked daily.';
+      $('fresh').hidden = false;
+    }
 
-    renderFacts();
+    renderStats();
     renderChecker();
     const mine = loadState();
-    if (mine && releases.some(r => r.version === mine)) $('mine').value = mine;
+    $('mine').value = mine && releases.some(r => r.version === mine) ? mine : '';
     setVerdict();
-    updateChips();
+    renderTimeline();
     draw();
   }
 
