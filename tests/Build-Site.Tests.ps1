@@ -490,6 +490,16 @@ Describe 'Test-SiteOutput.ps1' {
   }
 }
 
+Describe 'Version' {
+  It 'VERSION is a semantic version and the site footer shows and links to it' {
+    $version = (Get-Content -Path (Join-Path $repo 'VERSION') -Raw).Trim()
+    $version | Should -Match '^\d+\.\d+\.\d+$'
+
+    $html = Get-Content -Path (Join-Path $repo 'site/index.html') -Raw
+    $html | Should -Match ('<a class="version" id="version" href="https://github\.com/erikgraa/azure-local-releases/releases/tag/v{0}"[^>]*>v{0}</a>' -f [Regex]::Escape($version))
+  }
+}
+
 AfterAll {
   if ($script:savedGithubOutput) { $env:GITHUB_OUTPUT = $script:savedGithubOutput }
 }

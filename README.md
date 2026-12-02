@@ -2,7 +2,7 @@
 
 Keep on top of your Azure Local releases and when support ends. A static site that lists every [Azure Local](https://learn.microsoft.com/en-us/azure/azure-local/) release with its release date and end of support date. It is rebuilt daily from [Microsoft's release information](https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2) and hosted on GitHub Pages at https://lifecycle.azl.graa.dev/ (repository: `azure-local-releases`).
 
-[![Build and deploy site](https://github.com/erikgraa/azure-local-releases/actions/workflows/pages.yml/badge.svg)](https://github.com/erikgraa/azure-local-releases/actions/workflows/pages.yml)
+[![Build and deploy site](https://github.com/erikgraa/azure-local-releases/actions/workflows/pages.yml/badge.svg)](https://github.com/erikgraa/azure-local-releases/actions/workflows/pages.yml) [![GitHub release](https://img.shields.io/github/v/release/erikgraa/azure-local-releases)](https://github.com/erikgraa/azure-local-releases/releases)
 
 > [!IMPORTANT]  
 > This tool only covers generic Azure Local releases as parsed from [Microsoft's documentation](https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2). Please verify with specific OEM hardware vendors' documentation for supported installation/upgrade paths according to their particular compatibility matrices
@@ -11,7 +11,7 @@ Keep on top of your Azure Local releases and when support ends. A static site th
 
 This repository used to offer a PowerShell cmdlet and a [Pode](https://badgerati.github.io/Pode) API hosted as an Azure Container App. It is now a static site on GitHub Pages:
 
-- **Static site "Azure Local Lifecycle"**: a plain, table-first page (in the spirit of the old Pode page) with the recommended release, the next end of support, a "Which version are you running?" checker and a table of releases with status and days left, all driven by the generated JSON data.
+- **Redesigned site "Azure Local Lifecycle" (v0.9.0)**: a version checker with a clear verdict and update path, at-a-glance tiles, a support timeline of every release train, a card per supported train and a collapsible table of retired trains, all driven by the generated JSON data. See [Versioning](#versioning).
 - **Feeds**: an RSS feed, a JSON Feed, an end of support calendar (ICS) and a JSON data file (plus the plain JSON array that was already committed here).
 - **Safe by design**: generated files are validated before anything is published, so a broken parser can never replace good data with empty or partial data, and the owner is alerted through a GitHub issue when a run fails, see [Failure protection and alerts](#failure-protection-and-alerts).
 - **Fixed cmdlet and parser**: `Get-AzureLocalRelease` had stopped working because Microsoft changed the layout of the release documentation (the committed JSON had not been updated since February 2026). The parser has been rewritten for the current layout and now also handles builds that supersede earlier ones.
@@ -25,12 +25,13 @@ Live at https://lifecycle.azl.graa.dev/.
 
 [![Azure Local releases site](/assets/demo.png)](https://lifecycle.azl.graa.dev/)
 
-- **At a glance**: the release recommended for new deployments (with its end of support date) and the next release to reach end of support, with days left
-- **Version checker**: pick the version you run and see when it goes out of support, or that it already has, and what to update to
-- **Releases table**: release, version, release date, end of support date and a status (**Supported**, **Ending soon** within 60 days, **End of support**) with the time left. Retired releases are hidden unless you tick *Show retired*.
-- **Row details**: click a row for the release's top feature highlights (with a *Preview* marker), the OS build, earlier builds that the release superseded and links to what's new, security updates, known issues and the solution update ZIP
-- **Search and filters**: search by version, release train or OS build and filter by OS version (24H2/23H2). The view is kept in the URL so it can be shared.
-- Feed links (RSS, JSON Feed, Calendar, JSON), the GitHub and Microsoft documentation links and a community-driven disclaimer in the footer, and a short note on subscribing to the end of support calendar
+- **Version checker**: pick the build you run (or a supported train chip) for a verdict (**Supported**, **Ending soon** within 60 days, **Out of support**) with days left, a support progress bar and the update path to the latest and recommended release. Your choice is kept in the URL and remembered in the browser.
+- **At a glance**: the release recommended for new deployments, the latest release, the next end of support and the number of supported trains
+- **Support timeline**: every release train as a bar from first availability to end of support (12 months, 2 years or all), with a *Today* marker. Select a bar to jump to its train.
+- **Release train cards**: one card per supported train with release and end of support dates, time left, every build (click to copy, including superseded builds), top feature highlights (with a *Preview* marker) and links to what's new, security updates, known issues and the solution update ZIP. Retired trains are in a collapsible *Out of support* table.
+- **Search and filters**: search by version, release train (`train:2610`), OS build or feature and filter by OS version (24H2/23H2). The view is kept in the URL so it can be shared.
+- **Subscribe**: copyable links to the calendar, the calendar with reminders, the RSS/JSON Feed and the JSON data, plus a short *How this works* section
+- The GitHub and Microsoft documentation links, a community-driven disclaimer and the site version in the footer
 - Follows your light or dark system theme, with a theme button in the header (your choice is remembered in the browser), a mobile layout and separate light and dark icons (the browser tab icon follows the system theme) plus a social share image
 - Works offline once loaded: a small service worker caches the site and data (network first, so it never serves stale data when online). Status and days left are calculated in the browser, so they stay correct between daily data refreshes. The footer shows when the data last changed (a daily run without changes writes nothing).
 
@@ -227,6 +228,10 @@ python -m http.server 8000   # or any other static file server
 Invoke-Pester ./tests             # offline tests (Pester 5), also run by the workflow
 ```
 
+### Versioning
+
+The site follows [semantic versioning](https://semver.org/), starting at 0.9.0. The [`VERSION`](VERSION) file is the single source of truth. The site footer shows the version and links to its GitHub release, and releases are tagged `vX.Y.Z`. A Pester test fails if the footer and `VERSION` disagree, so bump both together. Daily data refreshes do not change the version.
+
 ### Deployment
 
 The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) ("Build and deploy site") keeps the site and data up to date.
@@ -315,6 +320,7 @@ See the related blog posts at https://blog.graa.dev for possible use cases:
 ```plaintext
 │   LICENSE
 │   README.md
+│   VERSION
 │
 ├───.github
 │   └───workflows

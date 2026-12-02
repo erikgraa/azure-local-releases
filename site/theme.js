@@ -1,7 +1,7 @@
 // Loaded in <head> before the stylesheet so the theme is set before first paint.
 (function () {
   var KEY = 'theme';
-  var HEADER = { light: '#14202b', dark: '#0f1215' };
+  var HEADER = { light: '#f6f7f9', dark: '#0f1216' };
   var root = document.documentElement;
   var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
