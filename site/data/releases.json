@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T06:34:27Z",
+  "generatedAt": "2026-12-03T06:25:12Z",
   "source": "https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2",
   "supportPolicy": {
     "days": 180,
@@ -18,7 +18,7 @@
       "endOfSupportDate": "2027-05-19",
       "supported": true,
       "versions": [
-        "12.2611.1004.9"
+        "12.2611.1004.10"
       ]
     },
     {
@@ -30,7 +30,7 @@
       "endOfSupportDate": "2027-04-20",
       "supported": true,
       "versions": [
-        "12.2610.1004.55",
+        "12.2610.1004.57",
         "12.2610.1004.50"
       ]
     },
@@ -325,19 +325,24 @@
   ],
   "releases": [
     {
-      "version": "12.2611.1004.9",
-      "availabilityDate": "2026-11-20",
+      "version": "12.2611.1004.10",
+      "availabilityDate": "2026-12-02",
       "firstAvailabilityDate": "2026-11-20",
       "newDeployments": false,
       "osBuild": "26100.33822",
       "osVersion": "24H2",
       "releaseTrain": "2611",
-      "release": "2611.1004.9",
+      "release": "2611.1004.10",
       "releaseShortened": "2611.1004",
       "baselineRelease": true,
       "endOfSupportDate": "2027-05-19",
       "supported": true,
-      "supersedes": [],
+      "supersedes": [
+        {
+          "version": "12.2611.1004.9",
+          "availabilityDate": "2026-11-20"
+        }
+      ],
       "features": [
         {
           "title": "Simplified GPU management",
@@ -354,19 +359,23 @@
       "calendarUid": "azure-local-12.2611.1004-2026-11-20-12.2611.1004.9-eos@releases.azurelocal.graa.dev"
     },
     {
-      "version": "12.2610.1004.55",
-      "availabilityDate": "2026-11-20",
+      "version": "12.2610.1004.57",
+      "availabilityDate": "2026-12-02",
       "firstAvailabilityDate": "2026-09-11",
       "newDeployments": false,
       "osBuild": "26100.33438",
       "osVersion": "24H2",
       "releaseTrain": "2610",
-      "release": "2610.1004.55",
+      "release": "2610.1004.57",
       "releaseShortened": "2610.1004",
       "baselineRelease": true,
       "endOfSupportDate": "2027-03-10",
       "supported": true,
       "supersedes": [
+        {
+          "version": "12.2610.1004.55",
+          "availabilityDate": "2026-11-20"
+        },
         {
           "version": "12.2610.1004.54",
           "availabilityDate": "2026-11-14"
