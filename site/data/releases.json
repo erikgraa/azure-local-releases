@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T06:25:12Z",
+  "generatedAt": "2026-12-09T06:21:09Z",
   "source": "https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2",
   "supportPolicy": {
     "days": 180,
@@ -411,7 +411,7 @@
         },
         {
           "title": "Composed ISO refresh cadence",
-          "summary": "Composed ISO releases now follow a semiannual cadence aligned with OEM validation and release cycles.",
+          "summary": "Composed ISO releases now follow a semiannual cadence instead of a monthly one. This change aligns ISO releases with OEM validation and release cycles. When you download the OS from the Azure portal, the Software…",
           "preview": false
         },
         {
@@ -465,7 +465,7 @@
         },
         {
           "title": "Composed ISO refresh cadence",
-          "summary": "Composed ISO releases now follow a semiannual cadence aligned with OEM validation and release cycles.",
+          "summary": "Composed ISO releases now follow a semiannual cadence instead of a monthly one. This change aligns ISO releases with OEM validation and release cycles. When you download the OS from the Azure portal, the Software…",
           "preview": false
         },
         {
