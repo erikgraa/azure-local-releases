@@ -7,8 +7,8 @@
     <OutputPath>/data/releases.json         Releases and release trains (consumed by the site)
     <OutputPath>/feed.xml                   RSS 2.0 feed
     <OutputPath>/feed.json                  JSON Feed 1.1
-    <OutputPath>/calendar.ics               End of support calendar, one all-day event per release
-    <OutputPath>/calendar-reminders.ics     The same calendar with reminders 30 and 7 days before
+    <OutputPath>/calendar.ics               Known dated events, or cancellations of prior estimates under N-6
+    <OutputPath>/calendar-reminders.ics     The same calendar; cancelled estimates never have reminders
     <LegacyJsonPath>                        Plain array of releases (kept for consumers of the original raw JSON file)
 
   Nothing is written if the retrieved content is identical to what is already on disk (the generatedAt timestamp is
@@ -118,11 +118,18 @@ try {
 
   $unusable = @($releases | Where-Object {
     [String]$_.version -notmatch '^\d+\.\d{4}\.\d+\.\d+$' -or
-    -not (& $isDay $_.availabilityDate) -or -not (& $isDay $_.firstAvailabilityDate) -or -not (& $isDay $_.endOfSupportDate)
+    -not (& $isDay $_.availabilityDate) -or -not (& $isDay $_.firstAvailabilityDate) -or
+    -not $_.PSObject.Properties['endOfSupportDate'] -or
+    ($null -ne $_.endOfSupportDate -and -not (& $isDay $_.endOfSupportDate))
   })
 
   if ($unusable.Count -gt 0) {
     throw ('{0} of {1} releases have a missing or invalid version or date (for instance {2}), the documentation format may have changed' -f $unusable.Count, $releases.Count, $(if ($unusable[0].version) { $unusable[0].version } else { '(no version)' }))
+  }
+
+  $releaseWindow = @($releases | Where-Object { $null -eq $_.endOfSupportDate }).Count -gt 0
+  if ($releaseWindow -and @($releases | Where-Object { $null -ne $_.endOfSupportDate }).Count -gt 0) {
+    throw 'Release-window support must not be mixed with inferred end of support dates'
   }
 
   $previous = $null
@@ -271,14 +278,43 @@ try {
     }
   })
 
+  # Retract previously published estimates using their original identities and dates, without alarms.
+  # Retain the tombstones on subsequent builds so infrequently refreshed subscriptions see the correction.
+  $cancellations = @{}
+  foreach ($item in @($previous.calendarCancellations | Where-Object { $null -ne $_ })) {
+    $cancellations[[String]$item.calendarUid] = $item
+  }
+  if ($releaseWindow) {
+    foreach ($item in $previousReleases | Where-Object { $null -ne $_.endOfSupportDate }) {
+      $uid = $publishedUids[[String]$item.version]
+      $cancellations[$uid] = [PSCustomObject][Ordered]@{
+        calendarUid = $uid
+        endOfSupportDate = ([DateTime]$item.endOfSupportDate).ToString('yyyy-MM-dd')
+        version = [String]$item.version
+      }
+    }
+  }
+  else {
+    foreach ($uid in $calendarUids.Values) { $cancellations.Remove($uid) }
+  }
+  foreach ($item in $cancellations.Values) {
+    if ($item.endOfSupportDate -is [DateTime]) { $item.endOfSupportDate = $item.endOfSupportDate.ToString('yyyy-MM-dd') }
+  }
+
   $data = [Ordered]@{
     'generatedAt' = $generatedAt.ToString('yyyy-MM-ddTHH:mm:ssZ')
     'source' = $sourceUrl
-    'supportPolicy' = [Ordered]@{
+    'supportPolicy' = $(if ($releaseWindow) { [Ordered]@{
+      'type' = 'release-window'
+      'releasesBehind' = 6
+      'description' = 'Support follows Microsoft''s supported/unsupported tables and the inclusive N-6 release window. Superseded builds remain supported within that window. Exact end of support dates are not published.'
+    } } else { [Ordered]@{
       'days' = 180
       'description' = 'Each Azure Local release is supported for six months (180 days) after it first became available. endOfSupportDate is derived from firstAvailabilityDate.'
-    }
-    'newDeployments' = @($releases | Where-Object { $_.newDeployments } | ForEach-Object { $_.version })
+    } })
+    'calendarCancellations' = @($cancellations.Values | Sort-Object calendarUid)
+    'newDeployments' = @(@($releases) + @($releases.supersedes) |
+      Where-Object { $_.newDeployments } | ForEach-Object { $_.version } | Sort-Object -Unique)
     'trains' = $trains
     'releases' = @($newestFirst | ForEach-Object {
       $_ | Select-Object -Property * -ExcludeProperty calendarUid |
@@ -315,7 +351,10 @@ try {
 
   # RSS and JSON Feed
   $feedItems = @($newestFirst | Select-Object -First $FeedItemCount | ForEach-Object {
-    $summary = ('Azure Local {0} (OS build {1}, {2}) became available on {3}. End of support: {4}.' -f $_.version, $_.osBuild, $_.osVersion, $_.availabilityDate, $_.endOfSupportDate)
+    $support = if ($null -ne $_.endOfSupportDate) { 'End of support: {0}.' -f $_.endOfSupportDate }
+      elseif ($_.supported) { 'Supported within the N-6 release window. Exact end of support date is not published.' }
+      else { 'Out of support according to Microsoft. Exact end of support date is not published.' }
+    $summary = ('Azure Local {0} (OS build {1}, {2}) became available on {3}. {4}' -f $_.version, $_.osBuild, $_.osVersion, $_.availabilityDate, $support)
 
     if ($_.newDeployments) {
       $summary += ' Use this build for new deployments.'
@@ -426,13 +465,13 @@ try {
       'METHOD:PUBLISH'
       ('NAME:{0}' -f (& $escapeIcs $name))
       ('X-WR-CALNAME:{0}' -f (& $escapeIcs $name))
-      ('DESCRIPTION:{0}' -f (& $escapeIcs ('When each Azure Local release reaches end of support. Updated daily from {0}' -f $SiteUrl)))
-      ('X-WR-CALDESC:{0}' -f (& $escapeIcs ('When each Azure Local release reaches end of support. Updated daily from {0}' -f $SiteUrl)))
+      ('DESCRIPTION:{0}' -f (& $escapeIcs ('No future dates are inferred from the N-6 release window. Previously estimated dates are cancelled. Updated daily from {0}' -f $SiteUrl)))
+      ('X-WR-CALDESC:{0}' -f (& $escapeIcs ('No future dates are inferred from the N-6 release window. Previously estimated dates are cancelled. Updated daily from {0}' -f $SiteUrl)))
       'REFRESH-INTERVAL;VALUE=DURATION:P1D'
       'X-PUBLISHED-TTL:P1D'
     )) { $lines.Add($line) }
 
-    foreach ($_release in ($releases | Sort-Object -Property endOfSupportDate, version)) {
+    foreach ($_release in ($releases | Where-Object { $null -ne $_.endOfSupportDate } | Sort-Object -Property endOfSupportDate, version)) {
       $key = $labels[[String]$_release.version]
       $end = [DateTime]::ParseExact($_release.endOfSupportDate, 'yyyy-MM-dd', $invariant)
       $title = 'Azure Local {0}' -f $key
@@ -468,6 +507,25 @@ try {
       }
 
       $lines.Add('END:VEVENT')
+    }
+
+    foreach ($item in $data.calendarCancellations) {
+      $end = [DateTime]::ParseExact($item.endOfSupportDate, 'yyyy-MM-dd', $invariant)
+      foreach ($line in @(
+        'BEGIN:VEVENT'
+        ('UID:{0}' -f $item.calendarUid)
+        ('DTSTAMP:{0}' -f $stamp)
+        ('LAST-MODIFIED:{0}' -f $stamp)
+        'SEQUENCE:1'
+        ('DTSTART;VALUE=DATE:{0}' -f $end.ToString('yyyyMMdd'))
+        ('DTEND;VALUE=DATE:{0}' -f $end.AddDays(1).ToString('yyyyMMdd'))
+        ('SUMMARY:{0}' -f (& $escapeIcs ('Cancelled estimate: Azure Local {0} end of support' -f $item.version)))
+        'DESCRIPTION:This inferred deadline was withdrawn. Support follows the N-6 release window\; an exact end of support date is not published.'
+        ('URL:{0}' -f $SiteUrl)
+        'STATUS:CANCELLED'
+        'TRANSP:TRANSPARENT'
+        'END:VEVENT'
+      )) { $lines.Add($line) }
     }
 
     $lines.Add('END:VCALENDAR')

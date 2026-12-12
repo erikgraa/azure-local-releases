@@ -1,10 +1,223 @@
 {
-  "generatedAt": "2026-12-09T06:21:09Z",
+  "generatedAt": "2026-12-12T07:41:33Z",
   "source": "https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2",
   "supportPolicy": {
-    "days": 180,
-    "description": "Each Azure Local release is supported for six months (180 days) after it first became available. endOfSupportDate is derived from firstAvailabilityDate."
+    "type": "release-window",
+    "releasesBehind": 6,
+    "description": "Support follows Microsoft's supported/unsupported tables and the inclusive N-6 release window. Superseded builds remain supported within that window. Exact end of support dates are not published."
   },
+  "calendarCancellations": [
+    {
+      "calendarUid": "azure-local-10.2405.2-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-01-12",
+      "version": "10.2405.2.7"
+    },
+    {
+      "calendarUid": "azure-local-10.2405.3-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-02-16",
+      "version": "10.2405.3.7"
+    },
+    {
+      "calendarUid": "azure-local-10.2408.0-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-03-04",
+      "version": "10.2408.0.29"
+    },
+    {
+      "calendarUid": "azure-local-10.2408.1-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-03-24",
+      "version": "10.2408.1.9"
+    },
+    {
+      "calendarUid": "azure-local-10.2408.2-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-04-21",
+      "version": "10.2408.2.7"
+    },
+    {
+      "calendarUid": "azure-local-10.2411.0.22-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-05-13",
+      "version": "10.2411.0.22"
+    },
+    {
+      "calendarUid": "azure-local-10.2411.0.24-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-05-25",
+      "version": "10.2411.0.24"
+    },
+    {
+      "calendarUid": "azure-local-10.2411.1-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-06-15",
+      "version": "10.2411.1.10"
+    },
+    {
+      "calendarUid": "azure-local-10.2411.2-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-08-09",
+      "version": "10.2411.2.12"
+    },
+    {
+      "calendarUid": "azure-local-10.2411.3-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-08-19",
+      "version": "10.2411.3.2"
+    },
+    {
+      "calendarUid": "azure-local-10.2503-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-09-27",
+      "version": "10.2503.0.13"
+    },
+    {
+      "calendarUid": "azure-local-10.2505-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-11-24",
+      "version": "10.2505.0.16"
+    },
+    {
+      "calendarUid": "azure-local-10.2506-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-12-29",
+      "version": "10.2506.0.15"
+    },
+    {
+      "calendarUid": "azure-local-10.2507-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-01-20",
+      "version": "10.2507.0.6"
+    },
+    {
+      "calendarUid": "azure-local-11.2504-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-10-18",
+      "version": "11.2504.1001.21"
+    },
+    {
+      "calendarUid": "azure-local-11.2505-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-11-24",
+      "version": "11.2505.1001.22"
+    },
+    {
+      "calendarUid": "azure-local-11.2506-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-12-29",
+      "version": "11.2506.1001.28"
+    },
+    {
+      "calendarUid": "azure-local-11.2507-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-01-20",
+      "version": "11.2507.1001.9"
+    },
+    {
+      "calendarUid": "azure-local-11.2508-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-02-25",
+      "version": "11.2508.1001.51"
+    },
+    {
+      "calendarUid": "azure-local-11.2509-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-03-21",
+      "version": "11.2509.1001.21"
+    },
+    {
+      "calendarUid": "azure-local-11.2510-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-04-22",
+      "version": "11.2510.1002.93"
+    },
+    {
+      "calendarUid": "azure-local-12.2504-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-10-26",
+      "version": "12.2504.1001.20"
+    },
+    {
+      "calendarUid": "azure-local-12.2505-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-11-24",
+      "version": "12.2505.1001.23"
+    },
+    {
+      "calendarUid": "azure-local-12.2506-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2025-12-29",
+      "version": "12.2506.1001.29"
+    },
+    {
+      "calendarUid": "azure-local-12.2507-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-01-20",
+      "version": "12.2507.1001.10"
+    },
+    {
+      "calendarUid": "azure-local-12.2508-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-02-25",
+      "version": "12.2508.1001.52"
+    },
+    {
+      "calendarUid": "azure-local-12.2509-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-03-21",
+      "version": "12.2509.1001.22"
+    },
+    {
+      "calendarUid": "azure-local-12.2510-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-05-04",
+      "version": "12.2510.1002.531"
+    },
+    {
+      "calendarUid": "azure-local-12.2511-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-05-17",
+      "version": "12.2511.1002.502"
+    },
+    {
+      "calendarUid": "azure-local-12.2512-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-06-14",
+      "version": "12.2512.1002.16"
+    },
+    {
+      "calendarUid": "azure-local-12.2601-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-07-21",
+      "version": "12.2601.1002.503"
+    },
+    {
+      "calendarUid": "azure-local-12.2602-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-08-16",
+      "version": "12.2602.1002.501"
+    },
+    {
+      "calendarUid": "azure-local-12.2603-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-09-13",
+      "version": "12.2603.1002.502"
+    },
+    {
+      "calendarUid": "azure-local-12.2604-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-10-19",
+      "version": "12.2604.1003.1006"
+    },
+    {
+      "calendarUid": "azure-local-12.2605-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-11-24",
+      "version": "12.2605.1003.1003"
+    },
+    {
+      "calendarUid": "azure-local-12.2606-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2026-12-12",
+      "version": "12.2606.1003.205"
+    },
+    {
+      "calendarUid": "azure-local-12.2607-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2027-01-18",
+      "version": "12.2607.1003.73"
+    },
+    {
+      "calendarUid": "azure-local-12.2608-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2027-02-14",
+      "version": "12.2608.1003.9"
+    },
+    {
+      "calendarUid": "azure-local-12.2609-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2027-03-10",
+      "version": "12.2609.1003.7"
+    },
+    {
+      "calendarUid": "azure-local-12.2610.1004.50-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2027-04-20",
+      "version": "12.2610.1004.50"
+    },
+    {
+      "calendarUid": "azure-local-12.2610.1004.54-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2027-03-10",
+      "version": "12.2610.1004.57"
+    },
+    {
+      "calendarUid": "azure-local-12.2611.1004-2026-11-20-12.2611.1004.9-eos@releases.azurelocal.graa.dev",
+      "endOfSupportDate": "2027-05-19",
+      "version": "12.2611.1004.10"
+    }
+  ],
   "newDeployments": [
     "12.2610.1004.50"
   ],
@@ -15,10 +228,10 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-11-20",
-      "endOfSupportDate": "2027-05-19",
+      "endOfSupportDate": null,
       "supported": true,
       "versions": [
-        "12.2611.1004.10"
+        "12.2611.1004.12"
       ]
     },
     {
@@ -26,12 +239,11 @@
       "osVersions": [
         "24H2"
       ],
-      "firstAvailabilityDate": "2026-09-11",
-      "endOfSupportDate": "2027-04-20",
+      "firstAvailabilityDate": "2026-10-22",
+      "endOfSupportDate": null,
       "supported": true,
       "versions": [
-        "12.2610.1004.57",
-        "12.2610.1004.50"
+        "12.2610.1004.57"
       ]
     },
     {
@@ -40,7 +252,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-09-11",
-      "endOfSupportDate": "2027-03-10",
+      "endOfSupportDate": null,
       "supported": true,
       "versions": [
         "12.2609.1003.7"
@@ -52,7 +264,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-08-18",
-      "endOfSupportDate": "2027-02-14",
+      "endOfSupportDate": null,
       "supported": true,
       "versions": [
         "12.2608.1003.9"
@@ -64,7 +276,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-07-22",
-      "endOfSupportDate": "2027-01-18",
+      "endOfSupportDate": null,
       "supported": true,
       "versions": [
         "12.2607.1003.73"
@@ -76,7 +288,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-06-15",
-      "endOfSupportDate": "2026-12-12",
+      "endOfSupportDate": null,
       "supported": true,
       "versions": [
         "12.2606.1003.205"
@@ -88,8 +300,8 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-05-28",
-      "endOfSupportDate": "2026-11-24",
-      "supported": false,
+      "endOfSupportDate": null,
+      "supported": true,
       "versions": [
         "12.2605.1003.1003"
       ]
@@ -100,7 +312,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-04-22",
-      "endOfSupportDate": "2026-10-19",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "12.2604.1003.1006"
@@ -112,7 +324,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-03-17",
-      "endOfSupportDate": "2026-09-13",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "12.2603.1002.502"
@@ -124,7 +336,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-02-17",
-      "endOfSupportDate": "2026-08-16",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "12.2602.1002.501"
@@ -136,7 +348,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2026-01-22",
-      "endOfSupportDate": "2026-07-21",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "12.2601.1002.503"
@@ -148,7 +360,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-12-16",
-      "endOfSupportDate": "2026-06-14",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "12.2512.1002.16"
@@ -160,7 +372,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-11-18",
-      "endOfSupportDate": "2026-05-17",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "12.2511.1002.502"
@@ -173,7 +385,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-10-24",
-      "endOfSupportDate": "2026-05-04",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "11.2510.1002.93",
@@ -187,7 +399,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-09-22",
-      "endOfSupportDate": "2026-03-21",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "11.2509.1001.21",
@@ -201,7 +413,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-08-29",
-      "endOfSupportDate": "2026-02-25",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "11.2508.1001.51",
@@ -215,7 +427,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-07-24",
-      "endOfSupportDate": "2026-01-20",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2507.0.6",
@@ -230,7 +442,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-07-02",
-      "endOfSupportDate": "2025-12-29",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2506.0.15",
@@ -245,7 +457,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-05-28",
-      "endOfSupportDate": "2025-11-24",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2505.0.16",
@@ -260,7 +472,7 @@
         "24H2"
       ],
       "firstAvailabilityDate": "2025-04-21",
-      "endOfSupportDate": "2025-10-26",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "11.2504.1001.21",
@@ -273,7 +485,7 @@
         "23H2"
       ],
       "firstAvailabilityDate": "2025-03-31",
-      "endOfSupportDate": "2025-09-27",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2503.0.13"
@@ -285,7 +497,7 @@
         "23H2"
       ],
       "firstAvailabilityDate": "2024-11-14",
-      "endOfSupportDate": "2025-08-19",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2411.0.22",
@@ -301,7 +513,7 @@
         "23H2"
       ],
       "firstAvailabilityDate": "2024-09-05",
-      "endOfSupportDate": "2025-04-21",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2408.0.29",
@@ -315,7 +527,7 @@
         "23H2"
       ],
       "firstAvailabilityDate": "2024-07-16",
-      "endOfSupportDate": "2025-02-16",
+      "endOfSupportDate": null,
       "supported": false,
       "versions": [
         "10.2405.2.7",
@@ -325,19 +537,23 @@
   ],
   "releases": [
     {
-      "version": "12.2611.1004.10",
-      "availabilityDate": "2026-12-02",
+      "version": "12.2611.1004.12",
+      "availabilityDate": "2026-12-10",
       "firstAvailabilityDate": "2026-11-20",
       "newDeployments": false,
-      "osBuild": "26100.33822",
+      "osBuild": "26100.34029",
       "osVersion": "24H2",
       "releaseTrain": "2611",
-      "release": "2611.1004.10",
+      "release": "2611.1004.12",
       "releaseShortened": "2611.1004",
       "baselineRelease": true,
-      "endOfSupportDate": "2027-05-19",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [
+        {
+          "version": "12.2611.1004.10",
+          "availabilityDate": "2026-12-02"
+        },
         {
           "version": "12.2611.1004.9",
           "availabilityDate": "2026-11-20"
@@ -352,8 +568,8 @@
       ],
       "solutionUpdate": {},
       "urls": {
-        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2611&preserve-view=true#november-os-security-update-kb5131080-for-azure-local",
-        "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2611&preserve-view=true#features-and-improvements-in-2611",
+        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2611#december-os-security-update-kb5134635-for-azure-local",
+        "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2611#features-and-improvements-in-2611",
         "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2611&preserve-view=true"
       },
       "calendarUid": "azure-local-12.2611.1004-2026-11-20-12.2611.1004.9-eos@releases.azurelocal.graa.dev"
@@ -361,15 +577,15 @@
     {
       "version": "12.2610.1004.57",
       "availabilityDate": "2026-12-02",
-      "firstAvailabilityDate": "2026-09-11",
+      "firstAvailabilityDate": "2026-10-22",
       "newDeployments": false,
-      "osBuild": "26100.33438",
+      "osBuild": "26100.33822",
       "osVersion": "24H2",
       "releaseTrain": "2610",
       "release": "2610.1004.57",
       "releaseShortened": "2610.1004",
       "baselineRelease": true,
-      "endOfSupportDate": "2027-03-10",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [
         {
@@ -382,66 +598,9 @@
         },
         {
           "version": "12.2610.1004.50",
-          "availabilityDate": "2026-11-02"
+          "availabilityDate": "2026-11-02",
+          "newDeployments": true
         },
-        {
-          "version": "12.2610.1004.41",
-          "availabilityDate": "2026-10-22"
-        },
-        {
-          "version": "12.2609.1003.7",
-          "availabilityDate": "2026-09-11"
-        }
-      ],
-      "features": [
-        {
-          "title": "Azure Government Arizona region expansion",
-          "summary": "You can now deploy and manage Azure Local deployments using the US Gov Arizona region, providing an additional Azure Government region beyond US Gov Virginia with support up to Impact Level 5 (IL5).",
-          "preview": true
-        },
-        {
-          "title": "Rack aware clusters with SAN",
-          "summary": "Rack aware clusters now support disaggregated SAN deployments, enabling workload protection across two rooms with synchronized storage replication and independent compute and storage management.",
-          "preview": true
-        },
-        {
-          "title": "Disk witness for SAN deployments",
-          "summary": "You can now configure disk witness for SAN deployments directly in the Azure portal deployment wizard, helping enable rack aware clusters with SAN.",
-          "preview": false
-        },
-        {
-          "title": "Composed ISO refresh cadence",
-          "summary": "Composed ISO releases now follow a semiannual cadence instead of a monthly one. This change aligns ISO releases with OEM validation and release cycles. When you download the OS from the Azure portal, the Software…",
-          "preview": false
-        },
-        {
-          "title": "Provisioned Machine resources",
-          "summary": "Starting with this release, the Azure portal automatically creates a Provisioned Machine resource for each Azure Arc-enabled server in an Azure Local cluster, using the same resource name. These resources are created…",
-          "preview": false
-        }
-      ],
-      "solutionUpdate": {},
-      "urls": {
-        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2609&preserve-view=true&tabs=new-deployments",
-        "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2609&preserve-view=true#features-and-improvements-in-2609",
-        "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2609&preserve-view=true"
-      },
-      "calendarUid": "azure-local-12.2610.1004.54-eos@releases.azurelocal.graa.dev"
-    },
-    {
-      "version": "12.2610.1004.50",
-      "availabilityDate": "2026-11-02",
-      "firstAvailabilityDate": "2026-10-22",
-      "newDeployments": true,
-      "osBuild": "26100.33650",
-      "osVersion": "24H2",
-      "releaseTrain": "2610",
-      "release": "2610.1004.50",
-      "releaseShortened": "2610.1004",
-      "baselineRelease": true,
-      "endOfSupportDate": "2027-04-20",
-      "supported": true,
-      "supersedes": [
         {
           "version": "12.2610.1004.41",
           "availabilityDate": "2026-10-22"
@@ -476,11 +635,11 @@
       ],
       "solutionUpdate": {},
       "urls": {
-        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2610&preserve-view=true&tabs=new-deployments",
+        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2610&preserve-view=true#november-os-security-update-kb5131080-for-azure-local",
         "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2610&preserve-view=true#features-and-improvements-in-2610",
         "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2610&preserve-view=true"
       },
-      "calendarUid": "azure-local-12.2610.1004.50-eos@releases.azurelocal.graa.dev"
+      "calendarUid": "azure-local-12.2610.1004.54-eos@releases.azurelocal.graa.dev"
     },
     {
       "version": "12.2609.1003.7",
@@ -493,7 +652,7 @@
       "release": "2609.1003.7",
       "releaseShortened": "2609.1003",
       "baselineRelease": true,
-      "endOfSupportDate": "2027-03-10",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [],
       "features": [
@@ -527,7 +686,7 @@
       "release": "2608.1003.9",
       "releaseShortened": "2608.1003",
       "baselineRelease": true,
-      "endOfSupportDate": "2027-02-14",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [
         {
@@ -581,7 +740,7 @@
       "release": "2607.1003.73",
       "releaseShortened": "2607.1003",
       "baselineRelease": true,
-      "endOfSupportDate": "2027-01-18",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [
         {
@@ -639,8 +798,8 @@
       "release": "2605.1003.1003",
       "releaseShortened": "2605.1003",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-11-24",
-      "supported": false,
+      "endOfSupportDate": null,
+      "supported": true,
       "supersedes": [
         {
           "version": "12.2605.1003.210",
@@ -678,7 +837,7 @@
       "release": "2606.1003.205",
       "releaseShortened": "2606.1003",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-12-12",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [],
       "features": [],
@@ -701,7 +860,7 @@
       "release": "2604.1003.1006",
       "releaseShortened": "2604.1003",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-10-19",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -763,7 +922,7 @@
       "release": "2603.1002.502",
       "releaseShortened": "2603.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-09-13",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -816,7 +975,7 @@
       "release": "2602.1002.501",
       "releaseShortened": "2602.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-08-16",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -865,7 +1024,7 @@
       "release": "2510.1002.531",
       "releaseShortened": "2510.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-05-04",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -923,7 +1082,7 @@
       "release": "2601.1002.503",
       "releaseShortened": "2601.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-07-21",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -977,7 +1136,7 @@
       "release": "2504.1001.21",
       "releaseShortened": "2504.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-10-18",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -1034,7 +1193,7 @@
       "release": "2512.1002.16",
       "releaseShortened": "2512.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-06-14",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1073,7 +1232,7 @@
       "release": "2511.1002.502",
       "releaseShortened": "2511.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-05-17",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -1107,7 +1266,7 @@
       "release": "2510.1002.93",
       "releaseShortened": "2510.1002",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-04-22",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [
         {
@@ -1164,7 +1323,7 @@
       "release": "2509.1001.22",
       "releaseShortened": "2509.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-03-21",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1213,7 +1372,7 @@
       "release": "2509.1001.21",
       "releaseShortened": "2509.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-03-21",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1265,7 +1424,7 @@
       "release": "2508.1001.52",
       "releaseShortened": "2508.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-02-25",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1314,7 +1473,7 @@
       "release": "2508.1001.51",
       "releaseShortened": "2508.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-02-25",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1366,7 +1525,7 @@
       "release": "2507.1001.10",
       "releaseShortened": "2507.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-01-20",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1395,7 +1554,7 @@
       "release": "2507.1001.9",
       "releaseShortened": "2507.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-01-20",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1427,7 +1586,7 @@
       "release": "2507.0.6",
       "releaseShortened": "2507.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2026-01-20",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1456,7 +1615,7 @@
       "release": "2506.1001.29",
       "releaseShortened": "2506.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-12-29",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1505,7 +1664,7 @@
       "release": "2506.1001.28",
       "releaseShortened": "2506.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-12-29",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1557,7 +1716,7 @@
       "release": "2506.0.15",
       "releaseShortened": "2506.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-12-29",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1606,7 +1765,7 @@
       "release": "2505.1001.23",
       "releaseShortened": "2505.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-11-24",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1645,7 +1804,7 @@
       "release": "2505.1001.22",
       "releaseShortened": "2505.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-11-24",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1687,7 +1846,7 @@
       "release": "2505.0.16",
       "releaseShortened": "2505.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-11-24",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1726,7 +1885,7 @@
       "release": "2504.1001.20",
       "releaseShortened": "2504.1001",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-10-26",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1775,7 +1934,7 @@
       "release": "2503.0.13",
       "releaseShortened": "2503.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-09-27",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [
@@ -1827,7 +1986,7 @@
       "release": "2411.3.2",
       "releaseShortened": "2411.3",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-08-19",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1850,7 +2009,7 @@
       "release": "2411.2.12",
       "releaseShortened": "2411.2",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-08-09",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1873,7 +2032,7 @@
       "release": "2411.1.10",
       "releaseShortened": "2411.1",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-06-15",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1896,7 +2055,7 @@
       "release": "2411.0.24",
       "releaseShortened": "2411.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-05-25",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1919,7 +2078,7 @@
       "release": "2411.0.22",
       "releaseShortened": "2411.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-05-13",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1942,7 +2101,7 @@
       "release": "2408.2.7",
       "releaseShortened": "2408.2",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-04-21",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1965,7 +2124,7 @@
       "release": "2408.1.9",
       "releaseShortened": "2408.1",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-03-24",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -1988,7 +2147,7 @@
       "release": "2408.0.29",
       "releaseShortened": "2408.0",
       "baselineRelease": true,
-      "endOfSupportDate": "2025-03-04",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -2011,7 +2170,7 @@
       "release": "2405.3.7",
       "releaseShortened": "2405.3",
       "baselineRelease": false,
-      "endOfSupportDate": "2025-02-16",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],
@@ -2034,7 +2193,7 @@
       "release": "2405.2.7",
       "releaseShortened": "2405.2",
       "baselineRelease": false,
-      "endOfSupportDate": "2025-01-12",
+      "endOfSupportDate": null,
       "supported": false,
       "supersedes": [],
       "features": [],

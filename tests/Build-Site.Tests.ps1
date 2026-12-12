@@ -26,8 +26,9 @@ BeforeAll {
   }
 
   function Invoke-Build {
-    param ($Sandbox, [String]$Source = $fixture)
+    param ($Sandbox, [String]$Source)
 
+    if (-not $Source) { $Source = Write-Source $Sandbox (Get-Releases) }
     & $build -OutputPath $Sandbox.Site -LegacyJsonPath $Sandbox.Legacy -SiteUrl 'https://example.test/' -SourceJsonPath $Source 6>$null
   }
 
@@ -41,7 +42,9 @@ BeforeAll {
 
   function Get-Releases {
     @(Get-Content -Path $fixture -Raw | ConvertFrom-Json -Depth 10 | ForEach-Object {
-      foreach ($p in 'availabilityDate', 'firstAvailabilityDate', 'endOfSupportDate') { $_.$p = ([DateTime]$_.$p).ToString('yyyy-MM-dd') }
+      foreach ($p in 'availabilityDate', 'firstAvailabilityDate') { $_.$p = ([DateTime]$_.$p).ToString('yyyy-MM-dd') }
+      # Keep legacy dated-calendar coverage after the daily fixture migrates to nullable N-6 deadlines.
+      $_.endOfSupportDate = ([DateTime]$_.firstAvailabilityDate).AddDays(180).ToString('yyyy-MM-dd')
       $_
     })
   }
@@ -89,12 +92,7 @@ BeforeAll {
 
   function Copy-Published {
     $sandbox = New-Sandbox
-    foreach ($file in 'data/releases.json', 'calendar.ics', 'calendar-reminders.ics', 'feed.xml', 'feed.json') {
-      $destination = Join-Path $sandbox.Site $file
-      $null = New-Item -Path (Split-Path $destination -Parent) -ItemType Directory -Force
-      Copy-Item -Path (Join-Path $repo "site/$file") -Destination $destination
-    }
-    Copy-Item -Path $fixture -Destination $sandbox.Legacy
+    Invoke-Build $sandbox
     $sandbox
   }
 
@@ -401,6 +399,98 @@ Describe 'Build-Site.ps1' {
       $text | Should -Match 'changed=false'
       $text | Should -Match 'error=No releases'
     }
+  }
+}
+
+Describe 'Release-window support and calendar migration' {
+  It 'retires an absorbed legacy row without stealing its surviving successor identity on the next update' {
+    $sandbox = New-Sandbox
+    $releases = Get-CollisionReleases
+    Invoke-Build $sandbox (Write-Source $sandbox $releases)
+    $before = Get-CalendarEvents $sandbox
+    $releases = @($releases | Where-Object version -ne '98.2610.1004.50')
+    foreach ($release in $releases) { $release.endOfSupportDate = $null }
+    $successor = $releases | Where-Object version -eq '98.2610.1004.54'
+    $successor.firstAvailabilityDate = '2026-10-22'
+    $successor.supersedes = @($successor.supersedes | Where-Object version -notlike '98.2608.*')
+    Invoke-Build $sandbox (Write-Source $sandbox $releases)
+    Update-Build $successor
+    Invoke-Build $sandbox (Write-Source $sandbox $releases)
+    $data = Get-Content (Join-Path $sandbox.Site 'data/releases.json') -Raw | ConvertFrom-Json
+    ($data.releases | Where-Object version -eq $successor.version).calendarUid | Should -Be $before['98.2610.1004.54'].Uid
+    $data.calendarCancellations.calendarUid | Should -Contain $before['98.2610.1004.50'].Uid
+    ([DateTime]($data.calendarCancellations | Where-Object calendarUid -eq $before['98.2610.1004.50'].Uid).endOfSupportDate).ToString('yyyyMMdd') | Should -Be $before['98.2610.1004.50'].Date
+  }
+
+  It 'preserves published identities while cancelling estimates and reminders, including after a superseding build' {
+    $sandbox = Copy-Published
+    $before = Get-CalendarEvents $sandbox
+    $releases = Get-Releases
+    $newest = $releases | Sort-Object { [DateTime]$_.availabilityDate } | Select-Object -Last 1
+    $previousVersion = $newest.version
+    Update-Build $newest
+    foreach ($release in $releases) { $release.endOfSupportDate = $null }
+    $source = Write-Source $sandbox $releases
+    Invoke-Build $sandbox $source
+    $data = Get-Content (Join-Path $sandbox.Site 'data/releases.json') -Raw | ConvertFrom-Json
+    $data.supportPolicy.type | Should -Be 'release-window'
+    $data.supportPolicy.releasesBehind | Should -Be 6
+    $data.supportPolicy.PSObject.Properties.Name | Should -Not -Contain 'days'
+    @($data.releases | Where-Object { $null -ne $_.endOfSupportDate }).Count | Should -Be 0
+    @($data.trains | Where-Object { $null -ne $_.endOfSupportDate }).Count | Should -Be 0
+    foreach ($version in $before.Keys) {
+      $current = if ($version -eq $previousVersion) { $newest.version } else { $version }
+      ($data.releases | Where-Object version -eq $current).calendarUid | Should -Be $before[$version].Uid
+    }
+    foreach ($name in 'calendar.ics', 'calendar-reminders.ics') {
+      $text = [IO.File]::ReadAllText((Join-Path $sandbox.Site $name)) -replace "\r\n[ \t]", ''
+      $text | Should -Not -Match 'BEGIN:VALARM|STATUS:CONFIRMED'
+      ([regex]::Matches($text, 'STATUS:CANCELLED')).Count | Should -Be $before.Count
+      foreach ($event in [regex]::Matches($text, '(?s)BEGIN:VEVENT.+?END:VEVENT')) {
+        $uid = [regex]::Match($event.Value, '(?m)^UID:(.+)\r$').Groups[1].Value
+        $date = [regex]::Match($event.Value, 'DTSTART;VALUE=DATE:(\d+)').Groups[1].Value
+        ($before.Values | Where-Object Uid -eq $uid).Date | Should -Be $date
+        $event.Value | Should -Match 'SEQUENCE:1'
+      }
+    }
+    (Get-Content (Join-Path $sandbox.Site 'feed.json') -Raw) | Should -Match 'Exact end of support date is not published'
+    $state = Get-FileState $sandbox
+    Invoke-Build $sandbox $source
+    $after = Get-FileState $sandbox
+    foreach ($key in $state.Keys) { $after[$key] | Should -Be $state[$key] }
+
+    # A later changed build must carry the cancellation tombstones forward, too.
+    Update-Build $newest
+    Invoke-Build $sandbox (Write-Source $sandbox $releases)
+    $later = Get-Content (Join-Path $sandbox.Site 'data/releases.json') -Raw | ConvertFrom-Json
+    ($later.calendarCancellations | ConvertTo-Json) | Should -Be ($data.calendarCancellations | ConvertTo-Json)
+  }
+
+  It 'allows empty calendars for a fresh release-window site and rejects invented dates or events' {
+    $sandbox = New-Sandbox
+    $releases = Get-Releases
+    foreach ($release in $releases) { $release.endOfSupportDate = $null }
+    Invoke-Build $sandbox (Write-Source $sandbox $releases)
+    $text = Get-Content (Join-Path $sandbox.Site 'calendar.ics') -Raw
+    $text | Should -Match 'BEGIN:VCALENDAR'
+    $text | Should -Not -Match 'BEGIN:VEVENT|VALARM'
+    { & $validate -SitePath $sandbox.Site -LegacyJsonPath $sandbox.Legacy 6>$null } | Should -Not -Throw
+    $path = Join-Path $sandbox.Site 'data/releases.json'
+    $data = Get-Content $path -Raw | ConvertFrom-Json
+    $data.releases[0].endOfSupportDate = '2027-05-19'
+    [IO.File]::WriteAllText($path, ($data | ConvertTo-Json -Depth 10))
+    { & $validate -SitePath $sandbox.Site -LegacyJsonPath $sandbox.Legacy 6>$null } | Should -Throw '*must be null*'
+  }
+
+  It 'rejects a cancellation that is accidentally confirmed or retains reminders' {
+    $sandbox = Copy-Published
+    $releases = Get-Releases
+    foreach ($release in $releases) { $release.endOfSupportDate = $null }
+    Invoke-Build $sandbox (Write-Source $sandbox $releases)
+    $path = Join-Path $sandbox.Site 'calendar-reminders.ics'
+    $text = [IO.File]::ReadAllText($path).Replace('STATUS:CANCELLED', 'STATUS:CONFIRMED')
+    [IO.File]::WriteAllText($path, $text)
+    { & $validate -SitePath $sandbox.Site -LegacyJsonPath $sandbox.Legacy 6>$null } | Should -Throw '*must be cancelled*'
   }
 }
 

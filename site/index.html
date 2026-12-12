@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Azure Local Lifecycle · releases and end of support</title>
-  <meta name="description" content="Keep on top of your Azure Local releases and when support ends. Every release with its release date and end of support date, updated daily.">
+  <meta name="description" content="Track Azure Local releases, build histories and Microsoft's N-6 support window, updated daily. No inferred end of support dates.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azure Local Lifecycle">
   <meta property="og:title" content="Azure Local Lifecycle · releases and end of support">
-  <meta property="og:description" content="Keep on top of your Azure Local releases and when support ends. Every release with its release date and end of support date, updated daily.">
+  <meta property="og:description" content="Track Azure Local releases, build histories and Microsoft's N-6 support window, updated daily. No inferred end of support dates.">
   <meta property="og:url" content="https://lifecycle.azl.graa.dev/">
   <meta property="og:image" content="https://lifecycle.azl.graa.dev/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -63,7 +63,7 @@
         <div>
           <p class="eyebrow">Azure Local release &amp; support tracker</p>
           <h1 id="hero-title">Know when your cluster falls out of support.</h1>
-          <p class="lede">Every Azure Local release, its build numbers and its six-month support window, refreshed daily from Microsoft's release documentation.</p>
+          <p class="lede">Every Azure Local release, its build numbers and its N-6 support window, refreshed daily from Microsoft's release documentation.</p>
           <div class="card checker">
             <label for="mine">Which version are you running?</label>
             <select id="mine"><option value="">Select your build…</option></select>
@@ -78,12 +78,12 @@
     <section class="block" id="timeline" aria-labelledby="timeline-title">
       <div class="wrap">
         <div class="sec-head">
-          <div><h2 id="timeline-title">Support timeline</h2><p>Each bar is a release train, from first availability to end of support. Select a bar to jump to it.</p></div>
+          <div><h2 id="timeline-title">Release support window</h2><p>Support follows Microsoft's released-build window, not a fixed number of days. Select a train to jump to it.</p></div>
           <div class="seg" id="range" role="group" aria-label="Timeline range"><button type="button" aria-pressed="true" data-r="12">12 months</button><button type="button" aria-pressed="false" data-r="24">2 years</button><button type="button" aria-pressed="false" data-r="all">All</button></div>
         </div>
         <div class="card timeline">
           <div class="tl" id="tl"></div>
-          <div class="legend"><span><i class="lg-sup"></i>Supported</span><span><i class="lg-end"></i>Ending within 60 days</span><span><i class="lg-eol"></i>Out of support</span><span><i class="lg-rec"></i>Recommended for new deployments</span></div>
+          <p class="muted">Exact end of support dates are not published. Status reflects the latest retrieved release tables.</p>
         </div>
       </div>
     </section>
@@ -113,10 +113,10 @@
 
     <section class="block" id="subscribe" aria-labelledby="subscribe-title">
       <div class="wrap">
-        <div class="sec-head"><div><h2 id="subscribe-title">Never miss an end of support</h2><p>Subscribe by URL (not import) so the dates stay current.</p></div></div>
+        <div class="sec-head"><div><h2 id="subscribe-title">Follow release updates</h2><p>Use RSS or JSON for current releases and support status. Calendar estimates have been withdrawn.</p></div></div>
         <div class="subscribe">
-          <div class="card sub"><div class="ic"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></div><b><a href="calendar.ics">Calendar</a></b><p>End of support dates in Outlook, Apple Calendar or Google Calendar.</p><code><span>calendar.ics</span><button type="button" data-copy="calendar.ics" aria-label="Copy calendar URL">Copy</button></code></div>
-          <div class="card sub"><div class="ic"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></div><b><a href="calendar-reminders.ics">Calendar with reminders</a></b><p>Reminders 30 and 7 days before each end of support (Google Calendar ignores them).</p><code><span>calendar-reminders.ics</span><button type="button" data-copy="calendar-reminders.ics" aria-label="Copy calendar with reminders URL">Copy</button></code></div>
+          <div class="card sub"><div class="ic"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></div><b><a href="calendar.ics">Calendar</a></b><p>Existing estimated deadlines are cancelled under their original IDs. No future dates are inferred.</p><code><span>calendar.ics</span><button type="button" data-copy="calendar.ics" aria-label="Copy calendar URL">Copy</button></code></div>
+          <div class="card sub"><div class="ic"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></div><b><a href="calendar-reminders.ics">Calendar with reminders</a></b><p>Previous estimates and their reminders are withdrawn. Keep the subscription to receive the correction; client refresh behavior varies.</p><code><span>calendar-reminders.ics</span><button type="button" data-copy="calendar-reminders.ics" aria-label="Copy calendar with reminders URL">Copy</button></code></div>
           <div class="card sub"><div class="ic"><svg class="icon" aria-hidden="true"><use href="#i-rss"/></svg></div><b><a href="feed.xml">RSS</a> / <a href="feed.json">JSON Feed</a></b><p>New releases in your feed reader or Teams channel.</p><code><span>feed.xml</span><button type="button" data-copy="feed.xml" aria-label="Copy RSS feed URL">Copy</button></code></div>
           <div class="card sub"><div class="ic"><svg class="icon" aria-hidden="true"><use href="#i-json"/></svg></div><b><a href="data/releases.json">JSON API</a></b><p>Automate checks in pipelines, scripts or dashboards.</p><code><span>data/releases.json</span><button type="button" data-copy="data/releases.json" aria-label="Copy JSON API URL">Copy</button></code></div>
         </div>
@@ -127,7 +127,7 @@
       <div class="wrap">
         <div class="card about">
           <h2 id="about-title">How this works</h2>
-          <p>Microsoft supports each Azure Local release for six months. The end of support date is 180 days after a release first became available, as listed in <a href="https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2">Microsoft's release information</a>. Releases within 60 days of that date are marked <em>ending soon</em>.</p>
+          <p>Microsoft supports Azure Local within the inclusive N-6 released-build window: when 2611 is the latest release, 2605 is the oldest supported train. Status comes from the supported and unsupported tables in <a href="https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2">Microsoft's release information</a>. Superseded builds remain supported within that window. No exact future end dates, day countdowns or time-based progress bars are inferred.</p>
           <p class="muted">Only generic Azure Local releases are covered. Check supported installation and update paths with your OEM hardware vendor.</p>
         </div>
       </div>

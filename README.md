@@ -1,6 +1,6 @@
 # Azure Local Lifecycle
 
-Keep on top of your Azure Local releases and when support ends. A static site that lists every [Azure Local](https://learn.microsoft.com/en-us/azure/azure-local/) release with its release date and end of support date. It is rebuilt daily from [Microsoft's release information](https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2) and hosted on GitHub Pages at https://lifecycle.azl.graa.dev/ (repository: `azure-local-releases`).
+Keep on top of your Azure Local releases and support status. A static site that lists every [Azure Local](https://learn.microsoft.com/en-us/azure/azure-local/) release with its release date and Microsoft's support classification. It is rebuilt daily from [Microsoft's release information](https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2) and hosted on GitHub Pages at https://lifecycle.azl.graa.dev/ (repository: `azure-local-releases`).
 
 [![Build and deploy site](https://github.com/erikgraa/azure-local-releases/actions/workflows/pages.yml/badge.svg)](https://github.com/erikgraa/azure-local-releases/actions/workflows/pages.yml) [![GitHub release](https://img.shields.io/github/v/release/erikgraa/azure-local-releases)](https://github.com/erikgraa/azure-local-releases/releases)
 
@@ -15,7 +15,7 @@ This repository used to offer a PowerShell cmdlet and a [Pode](https://badgerati
 - **Feeds**: an RSS feed, a JSON Feed, an end of support calendar (ICS) and a JSON data file (plus the plain JSON array that was already committed here).
 - **Safe by design**: generated files are validated before anything is published, so a broken parser can never replace good data with empty or partial data, and the owner is alerted through a GitHub issue when a run fails, see [Failure protection and alerts](#failure-protection-and-alerts).
 - **Fixed cmdlet and parser**: `Get-AzureLocalRelease` had stopped working because Microsoft changed the layout of the release documentation (the committed JSON had not been updated since February 2026). The parser has been rewritten for the current layout and now also handles builds that supersede earlier ones.
-- **End of support dates** derived from Microsoft's six-month support policy, see [How end of support is determined](#how-end-of-support-is-determined).
+- **N-6 support window** from Microsoft's supported/unsupported tables, without invented future deadlines, see [How end of support is determined](#how-end-of-support-is-determined).
 - **Daily automatic refresh** through a GitHub Actions workflow, see [Deployment](#deployment).
 - **Removed**: the Pode app, the `Dockerfile`, the container app workflow and the query API, see [What was removed](#-what-was-removed).
 
@@ -25,15 +25,15 @@ Live at https://lifecycle.azl.graa.dev/.
 
 [![Azure Local releases site](/assets/demo.png)](https://lifecycle.azl.graa.dev/)
 
-- **Version checker**: pick the build you run (or a supported train chip) for a verdict (**Supported**, **Ending soon** within 60 days, **Out of support**) with days left, a support progress bar and the update path to the latest and recommended release. Your choice is kept in the URL and remembered in the browser.
-- **At a glance**: the release recommended for new deployments, the latest release, the next end of support and the number of supported trains
-- **Support timeline**: every release train as a bar from first availability to end of support (12 months, 2 years or all), with a *Today* marker. Select a bar to jump to its train.
-- **Release train cards**: one card per supported train with release and end of support dates, time left, every build (click to copy, including superseded builds), top feature highlights (with a *Preview* marker) and links to what's new, security updates, known issues and the solution update ZIP. Retired trains are in a collapsible *Out of support* table.
+- **Version checker**: pick the build you run, including superseded builds, for a verdict (**Supported**, **Out of support**). Your choice is kept in the URL and remembered in the browser. There are no date countdowns or time-based progress bars under N-6.
+- **At a glance**: the release recommended for new deployments, the latest release, the oldest supported train and the number of supported trains
+- **Support window**: each train's current status, with a link to its details, rather than a timeline with estimated deadlines.
+- **Release train cards**: one card per supported train with first availability, every build (click to copy, including superseded builds), top feature highlights (with a *Preview* marker) and links to what's new, security updates, known issues and the solution update ZIP. Retired trains are in a collapsible *Out of support* table.
 - **Search and filters**: search by version, release train (`train:2610`), OS build or feature and filter by OS version (24H2/23H2). The view is kept in the URL so it can be shared.
 - **Subscribe**: copyable links to the calendar, the calendar with reminders, the RSS/JSON Feed and the JSON data, plus a short *How this works* section
 - The GitHub and Microsoft documentation links, a community-driven disclaimer and the site version in the footer
 - Follows your light or dark system theme, with a theme button in the header (your choice is remembered in the browser), a mobile layout and separate light and dark icons (the browser tab icon follows the system theme) plus a social share image
-- Works offline once loaded: a small service worker caches the site and data (network first, so it never serves stale data when online). Status and days left are calculated in the browser, so they stay correct between daily data refreshes. The footer shows when the data last changed (a daily run without changes writes nothing).
+- Works offline once loaded: a small service worker caches the site and data (network first). Support status reflects the last retrieved tables, including when offline; the browser cannot predict future releases. The footer shows when the data last changed (a daily run without changes writes nothing).
 
 ## 📡 Feeds and data
 
@@ -52,9 +52,10 @@ Live at https://lifecycle.azl.graa.dev/.
 {
   "generatedAt": "2026-10-31T06:00:00Z",
   "source": "https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2",
-  "supportPolicy": { "days": 180, "description": "..." },
+  "supportPolicy": { "type": "release-window", "releasesBehind": 6, "description": "..." },
+  "calendarCancellations": [],
   "newDeployments": [ "12.2610.1004.41" ],
-  "trains": [ { "releaseTrain": "2610", "osVersions": [ "24H2" ], "firstAvailabilityDate": "2026-10-22", "endOfSupportDate": "2027-04-20", "supported": true, "versions": [ "12.2610.1004.41" ] } ],
+  "trains": [ { "releaseTrain": "2610", "osVersions": [ "24H2" ], "firstAvailabilityDate": "2026-10-22", "endOfSupportDate": null, "supported": true, "versions": [ "12.2610.1004.41" ] } ],
   "releases": [
     {
       "version": "12.2610.1004.41",
@@ -67,7 +68,7 @@ Live at https://lifecycle.azl.graa.dev/.
       "release": "2610.1004.41",
       "releaseShortened": "2610.1004",
       "baselineRelease": true,
-      "endOfSupportDate": "2027-04-20",
+      "endOfSupportDate": null,
       "supported": true,
       "supersedes": [],
       "features": [
@@ -80,23 +81,23 @@ Live at https://lifecycle.azl.graa.dev/.
 }
 ```
 
-`supported` reflects the time of generation. Consumers that need an accurate value should compare `endOfSupportDate` to the current date.
+`supported` is Microsoft's classification at generation time. Refresh the JSON to follow changes; do not calculate status from elapsed days. **Consumer migration:** `endOfSupportDate` is now nullable in releases, trains and the legacy plain array. `supportPolicy.days` is replaced by `type: "release-window"` and `releasesBehind: 6`. Handle null as "date not published", not as an expired date.
 
 ### Calendar (ICS)
 
-`calendar.ics` has one all-day event per release on its end of support date (all releases, including ones that already ended). Subscribe to it by URL rather than importing the file, so your calendar picks up new releases automatically:
+Exact end dates cannot be predicted from N-6. Both calendar URLs remain available, but publish **cancellations of the old inferred deadlines**, not new estimates. Existing subscribers should keep their subscription long enough to retrieve the correction. Subscribe by URL rather than importing the file:
 
 - **Outlook**: *Add calendar → Subscribe from web*, paste `https://lifecycle.azl.graa.dev/calendar.ics`
 - **Google Calendar**: *Other calendars → From URL*
 - **Apple Calendar**: *File → New Calendar Subscription*, or open `webcal://lifecycle.azl.graa.dev/calendar.ics`
 
-`calendar-reminders.ics` is the same calendar with a reminder at 09:00, 30 and 7 days before each end of support. Pick the one that fits: Outlook and Apple Calendar honor these reminders, Google Calendar ignores reminders in subscribed calendars. Use one of the two, not both.
+`calendar-reminders.ics` also removes the old 30-day and 7-day alarms. Cancellation tombstones retain the original `UID` and date, set `STATUS:CANCELLED` and `SEQUENCE:1`, and contain no alarms. They persist across future builds in `calendarCancellations` so infrequently refreshed subscriptions can catch up. Calendar clients control refresh and cancellation display; manually imported copies cannot be updated automatically.
 
 Technical notes: valid RFC 5545 (CRLF line endings, folded lines, escaped text), events are transparent (they do not mark you busy). Both calendars use the same stable `UID`, persisted as `calendarUid` on each release in `data/releases.json` (not in the legacy plain array). Keep that published data as the build baseline: existing UIDs are retained, including the older train-based IDs such as `azure-local-12.2610-eos@releases.azurelocal.graa.dev`. The first build after this change records those existing IDs without renaming any events. The identifier deliberately keeps the original domain `releases.azurelocal.graa.dev` even though the site now lives at `lifecycle.azl.graa.dev`.
 
 An unchanged version keeps its UID. A later build inherits the UID of its superseded published row, excluding rows still present as separate releases. If several predecessors remain, `firstAvailabilityDate` distinguishes their support periods; an unambiguous predecessor can also carry its UID through a corrected support date. Ambiguous identity claims fail the build rather than duplicating or reassigning events. New events (or builds without a published baseline) receive deterministic IDs incorporating the major version and shortened release, first availability date, and lowest version in their build history. These do not change when another row shares the train or release key, or when input order changes. Restoring the published baseline is necessary to retain historical IDs when rebuilding from scratch; a replacement build whose history no longer identifies its published predecessor cannot inherit that predecessor's UID.
 
-Event names still use the train or release label, such as `Azure Local 12.2610 end of support`, and the description lists the latest build. The calendar suggests a daily refresh (`REFRESH-INTERVAL`); clients decide how often they poll.
+Cancelled event names explicitly identify withdrawn estimates. A fresh build without a published baseline has valid empty calendars because no exact dates are known. The calendar suggests a daily refresh (`REFRESH-INTERVAL`); clients decide how often they poll. Use RSS and JSON to follow releases and current support status.
 
 ### Feature highlights
 
@@ -111,7 +112,9 @@ Event names still use the train or release label, such as `Azure Local 12.2610 e
 
 ### How end of support is determined
 
-Microsoft states that each Azure Local release is supported for six months. `endOfSupportDate` is `firstAvailabilityDate` + 180 days, where `firstAvailabilityDate` is when the first build of the release became available. The documentation lists later builds of a release as superseding earlier ones (`supersedes`), and `availabilityDate` is the date of the latest build. The site flags releases ending within 60 days as *ending soon*.
+Microsoft specifies an inclusive **N-6 released-build window**. Its example is 2611 as N and 2605 as the oldest supported train, not six individual cumulative patches or 180 elapsed days. The parser reads the supported/unsupported table classifications directly, including the OS-specific retirement information, rather than guessing from dates or version arithmetic. Superseded builds remain supported within the window. Exact end dates are not published, so `endOfSupportDate` is null for both supported and unsupported releases; the site does not invent past retirement dates either.
+
+Separate `Superseded by` rows are reconstructed into complete `supersedes` histories. Inline `Supersedes` rows remain supported, but a repeated legacy row does not create another lifecycle if the new table explicitly supersedes it. An explicitly recommended older deployment build stays in the top-level `newDeployments` list and is marked `newDeployments: true` in its history entry; the newer build is not automatically recommended instead. `availabilityDate` describes the latest build and `firstAvailabilityDate` describes its earliest known history, neither a support clock. Cycles, missing successor rows and conflicting support classifications fail safely. Published calendar identities are preserved on surviving releases or as cancellation tombstones when a redundant row is absorbed.
 
 ## 🐳 Run it as a container
 
@@ -202,9 +205,9 @@ Parameters: `-Uri` (documentation URL), `-SupportedReleases` (only releases not 
 What changed in the cmdlet:
 
 - Parses the current layout of Microsoft's release information, including the "Older versions" tables for 26100.xxx (12.x), 25398.xxx (11.x) and 25398.xxx (10.x), instead of relying on tab ids and a column layout that no longer exist.
-- Follows the chain of builds in a table row (`Supersedes: <version> Availability date: <date>`). `version` and `availabilityDate` are the latest build, `firstAvailabilityDate` is when the release first became available and `supersedes` lists the earlier builds.
+- Follows both inline `Supersedes` histories and separate `Superseded by` rows, independent of row order. `version` and `availabilityDate` are the latest build, `firstAvailabilityDate` is when the release first became available and `supersedes` lists earlier builds.
 - Reads which build is meant for new deployments (`newDeployments`) from the "New deployments of this software use the … build" note.
-- Adds `firstAvailabilityDate`, `osVersion` (`24H2`/`23H2`), `supersedes` and `features`. Existing properties are kept, and `supported` now compares dates correctly.
+- Adds `firstAvailabilityDate`, `osVersion` (`24H2`/`23H2`), `supersedes` and `features`. `supported` follows the source tables and `endOfSupportDate` is null under N-6.
 - Retrieves feature highlights per release train from the What's new article, see [Feature highlights](#feature-highlights).
 - Falls back to the general documentation pages when a row has no links, ignores the offline update ZIP lookup if it is unavailable (with a warning) and throws if no releases are found, so a documentation change is noticed rather than producing empty data.
 
@@ -227,6 +230,7 @@ python -m http.server 8000   # or any other static file server
 
 ./scripts/Test-SiteOutput.ps1     # validate the generated files in site/ and json/
 Invoke-Pester ./tests             # offline tests (Pester 5), also run by the workflow
+node --test tests/app.test.js     # UI behavior tests, no npm dependencies
 ```
 
 ### Versioning
@@ -252,7 +256,7 @@ What it does:
 5. **image** job (only on `main`, after a successful **deploy**): downloads the exact validated `site/` from the build job, builds the container (see [Run it as a container](#-run-it-as-a-container)), smoke-tests it with `scripts/test-container.sh` and pushes it to GHCR. Because it needs a successful deploy, a failed or invalid run never publishes an image.
 6. **notify** job: opens, updates or closes the alert issues, see [Alerts](#alerts). An image failure raises the same alert, and the next scheduled run retries while it is open.
 
-So on a day where Microsoft's documentation has not changed, a scheduled run fetches, compares and stops: **no commit and no redeploy**. Data changes that count include a new release, new feature highlights, a release reaching its end of support date (`supported` flips) and a different recommended build. The status and days left are calculated in the browser, so they stay correct between refreshes even without a redeploy.
+So on a day where Microsoft's documentation has not changed, a scheduled run fetches, compares and stops: **no commit and no redeploy**. Data changes that count include a new release, new feature highlights, a changed support classification and a different recommended build. N-6 support status changes only when refreshed source data changes, not when a browser countdown expires.
 
 If `main` has branch protection that blocks pushes from `github-actions[bot]`, allow the bot to bypass it or the data commit step will fail.
 
@@ -266,12 +270,12 @@ A parser or script failure must never publish empty or degraded files. `Build-Si
 
 - at least 20 releases, at least one supported release and a recommended build for new deployments
 - required fields present (version, dates, OS build, release train, links), version format, unique versions
-- sane dates: valid `yyyy-MM-dd`, not in the future, first availability not after the latest build, end of support exactly 180 days after first availability
+- sane availability dates: valid `yyyy-MM-dd`, not in the future, first availability not after the latest build; end of support must be null under N-6
 - not more than 10% fewer releases than the committed data, and the newest release not older than the newest committed one
 - RSS and JSON Feed are well formed, non-empty, list the same items and contain the newest release
-- both calendars are structurally valid RFC 5545, have one event per release with the end of support date as start, unique UIDs, the same events in both, and reminders only in the reminders calendar
+- both calendars are structurally valid RFC 5545 with unique UIDs and the same events; migrated estimates must be cancelled with their original dates and no alarms, and fresh N-6 calendars may be empty
 
-The tests in [tests](tests) (`Invoke-Pester ./tests`, run by the workflow before every build) cover the happy path, ICS output and UID stability, and failure cases (empty or too small result, big drop, missing fields, bad dates, nothing supported, garbage input) asserting that every existing file is byte-for-byte unchanged afterwards. The workflow also validates the working tree once more right before committing and uploading, including runs where nothing changed.
+The tests in [tests](tests) (`Invoke-Pester ./tests` and `node --test tests/app.test.js`, run before every build) cover split and inline source layouts, N-6 status, selectable superseded builds, ICS cancellation migration and UID stability, and failure cases (empty or too small result, big drop, missing fields, bad dates, nothing supported, garbage input) asserting that every existing file is byte-for-byte unchanged afterwards. Historical dated-calendar tests retain coverage of the old UID migration logic. The workflow also validates the working tree once more right before committing and uploading, including runs where nothing changed.
 
 #### Alerts
 

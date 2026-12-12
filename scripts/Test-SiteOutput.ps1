@@ -8,7 +8,7 @@
   a parser or script failure can never result in empty or degraded files being published.
 
   Checks: files exist and are non-empty and well formed, a minimum number of releases, required fields and formats,
-  sane dates (end of support is first availability + 180 days), consistent content across the data, feeds and
+  sane dates (nullable under the release-window policy), consistent content across the data, feeds and
   calendars, RFC 5545 structure of the calendars, and optionally a comparison with the previously published data.
 
   With -FreshnessOnly only the age of generatedAt is checked (used for the staleness alert).
@@ -135,6 +135,10 @@ $releases = @()
 
 if ($null -ne $data) {
   $releases = @($data.releases | Where-Object { $null -ne $_ })
+  $releaseWindow = $data.supportPolicy.type -eq 'release-window'
+  if ($releaseWindow -and $data.supportPolicy.releasesBehind -ne 6) {
+    Add-Problem 'The release-window support policy must specify N-6'
+  }
 
   $generated = $null
 
@@ -195,7 +199,16 @@ if ($null -ne $data) {
     $latest = ConvertTo-Day $_release.availabilityDate
     $end = ConvertTo-Day $_release.endOfSupportDate
 
-    foreach ($pair in @(@('firstAvailabilityDate', $first), @('availabilityDate', $latest), @('endOfSupportDate', $end))) {
+    $datePairs = @(@('firstAvailabilityDate', $first), @('availabilityDate', $latest))
+    if ($releaseWindow) {
+      if (-not $_release.PSObject.Properties['endOfSupportDate'] -or $null -ne $_release.endOfSupportDate) {
+        Add-Problem ('{0}: endOfSupportDate must be null under the release-window policy' -f $id)
+      }
+    }
+    else {
+      $datePairs += ,@('endOfSupportDate', $end)
+    }
+    foreach ($pair in $datePairs) {
       if ($null -eq $pair[1]) {
         Add-Problem ('{0}: {1} is missing or not a yyyy-MM-dd date' -f $id, $pair[0])
       }
@@ -214,7 +227,7 @@ if ($null -ne $data) {
       }
     }
 
-    if ($null -ne $first -and $null -ne $end -and $end -ne $first.AddDays(180)) {
+    if (-not $releaseWindow -and $null -ne $first -and $null -ne $end -and $end -ne $first.AddDays(180)) {
       Add-Problem ('{0}: endOfSupportDate is not 180 days after firstAvailabilityDate' -f $id)
     }
   }
@@ -232,7 +245,7 @@ if ($null -ne $data) {
   }
 
   foreach ($_version in @($data.newDeployments)) {
-    if (-not $seen.ContainsKey([String]$_version)) {
+    if (-not $seen.ContainsKey([String]$_version) -and $_version -notin $releases.supersedes.version) {
       Add-Problem ('newDeployments refers to unknown version {0}' -f $_version)
     }
   }
@@ -339,6 +352,9 @@ if ($null -ne $jsonFeed) {
 # Calendars
 $calendarUids = @{}
 $expectedCalendarDates = @{}
+$cancelledUids = @{}
+$persistedUids = @{}
+$datedReleases = @($releases | Where-Object { $null -ne $_.endOfSupportDate })
 
 # Older published snapshots do not have calendarUid yet; once present, it must describe every event.
 if (@($releases | Where-Object { $_.PSObject.Properties['calendarUid'] }).Count -gt 0) {
@@ -347,14 +363,33 @@ if (@($releases | Where-Object { $_.PSObject.Properties['calendarUid'] }).Count 
     if ($uid -notmatch '^azure-local-[\w.-]+-eos@releases\.azurelocal\.graa\.dev$') {
       Add-Problem ('{0}: calendarUid is missing or invalid' -f $_release.version)
     }
-    elseif ($expectedCalendarDates.ContainsKey($uid)) {
+    elseif ($persistedUids.ContainsKey($uid)) {
       Add-Problem ('{0}: duplicate calendarUid {1}' -f $_release.version, $uid)
     }
     else {
-      $expectedCalendarDates[$uid] = ConvertTo-Day $_release.endOfSupportDate
+      $persistedUids[$uid] = $true
+      if ($null -ne $_release.endOfSupportDate) {
+        $expectedCalendarDates[$uid] = ConvertTo-Day $_release.endOfSupportDate
+      }
     }
   }
 }
+
+foreach ($item in @($data.calendarCancellations | Where-Object { $null -ne $_ })) {
+  $uid = [String]$item.calendarUid
+  $date = ConvertTo-Day $item.endOfSupportDate
+  if ($uid -notmatch '^azure-local-[\w.-]+-eos@releases\.azurelocal\.graa\.dev$' -or $null -eq $date) {
+    Add-Problem 'Invalid calendar cancellation identity or date'
+  }
+  elseif ($expectedCalendarDates.ContainsKey($uid)) {
+    Add-Problem ('Duplicate calendar cancellation: {0}' -f $uid)
+  }
+  else {
+    $expectedCalendarDates[$uid] = $date
+    $cancelledUids[$uid] = $true
+  }
+}
+$expectedEventCount = $datedReleases.Count + $cancelledUids.Count
 
 foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = 'calendar-reminders.ics'; Alarms = $true })) {
   $name = $calendar.File
@@ -452,7 +487,7 @@ foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = '
     Add-Problem ('{0}: unterminated VEVENT or VALARM' -f $name)
   }
 
-  if ($events.Count -eq 0) {
+  if ($events.Count -eq 0 -and $expectedEventCount -gt 0) {
     Add-Problem ('{0}: has no events' -f $name)
   }
 
@@ -484,7 +519,7 @@ foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = '
     else {
       $dates.Add($start.ToString('yyyy-MM-dd'))
 
-      if ($expectedCalendarDates.Count -gt 0 -and (
+      if ($persistedUids.Count -gt 0 -and (
         -not $expectedCalendarDates.ContainsKey($uid) -or $start -ne $expectedCalendarDates[$uid]
       )) {
         Add-Problem ('{0}: UID and date do not match the data for {1}' -f $name, $uid)
@@ -495,7 +530,16 @@ foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = '
       }
     }
 
-    if ($calendar.Alarms) {
+    if ($cancelledUids.ContainsKey($uid)) {
+      if ($p['STATUS'] -cne 'CANCELLED' -or $p['SEQUENCE'] -cne '1' -or $_event.Alarms.Count -gt 0) {
+        Add-Problem ('{0}: {1} must be cancelled with SEQUENCE:1 and no reminders' -f $name, $uid)
+      }
+    }
+    elseif ($p['STATUS'] -cne 'CONFIRMED') {
+      Add-Problem ('{0}: {1} must be confirmed' -f $name, $uid)
+    }
+
+    if ($calendar.Alarms -and -not $cancelledUids.ContainsKey($uid)) {
       if ($_event.Alarms.Count -eq 0) { Add-Problem ('{0}: {1} has no reminder' -f $name, $uid) }
     }
     elseif ($_event.Alarms.Count -gt 0) {
@@ -512,11 +556,13 @@ foreach ($calendar in @(@{ File = 'calendar.ics'; Alarms = $false }, @{ File = '
   $calendarUids[$name] = @($uids.Keys | Sort-Object)
 
   if ($releases.Count -gt 0) {
-    if ($events.Count -ne $releases.Count) {
-      Add-Problem ('{0}: has {1} events but the data has {2} releases' -f $name, $events.Count, $releases.Count)
+    if ($events.Count -ne $expectedEventCount) {
+      Add-Problem ('{0}: has {1} events but the data expects {2} dated events/cancellations' -f $name, $events.Count, $expectedEventCount)
     }
 
-    $expected = (@($releases | ForEach-Object { (ConvertTo-Day $_.endOfSupportDate).ToString('yyyy-MM-dd') } | Sort-Object) -join '|')
+    $expectedDates = @($datedReleases | ForEach-Object { (ConvertTo-Day $_.endOfSupportDate).ToString('yyyy-MM-dd') }) +
+      @($cancelledUids.Keys | ForEach-Object { $expectedCalendarDates[$_].ToString('yyyy-MM-dd') })
+    $expected = (@($expectedDates | Sort-Object) -join '|')
 
     if ((@($dates | Sort-Object) -join '|') -cne $expected) {
       Add-Problem ('{0}: the event dates do not match the end of support dates in the data' -f $name)
