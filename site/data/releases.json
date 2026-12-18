@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T07:41:33Z",
+  "generatedAt": "2026-12-18T06:16:03Z",
   "source": "https://learn.microsoft.com/en-us/azure/azure-local/release-information-23h2",
   "supportPolicy": {
     "type": "release-window",
@@ -231,7 +231,7 @@
       "endOfSupportDate": null,
       "supported": true,
       "versions": [
-        "12.2611.1004.12"
+        "12.2611.1004.13"
       ]
     },
     {
@@ -243,7 +243,7 @@
       "endOfSupportDate": null,
       "supported": true,
       "versions": [
-        "12.2610.1004.57"
+        "12.2610.1004.59"
       ]
     },
     {
@@ -537,19 +537,23 @@
   ],
   "releases": [
     {
-      "version": "12.2611.1004.12",
-      "availabilityDate": "2026-12-10",
+      "version": "12.2611.1004.13",
+      "availabilityDate": "2026-12-17",
       "firstAvailabilityDate": "2026-11-20",
       "newDeployments": false,
-      "osBuild": "26100.34029",
+      "osBuild": "26100.34034",
       "osVersion": "24H2",
       "releaseTrain": "2611",
-      "release": "2611.1004.12",
+      "release": "2611.1004.13",
       "releaseShortened": "2611.1004",
       "baselineRelease": true,
       "endOfSupportDate": null,
       "supported": true,
       "supersedes": [
+        {
+          "version": "12.2611.1004.12",
+          "availabilityDate": "2026-12-10"
+        },
         {
           "version": "12.2611.1004.10",
           "availabilityDate": "2026-12-02"
@@ -568,26 +572,30 @@
       ],
       "solutionUpdate": {},
       "urls": {
-        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2611#december-os-security-update-kb5134635-for-azure-local",
+        "security": "https://learn.microsoft.com/en-us/azure/azure-local/security-update/security-update?view=azloc-2611#december-os-security-out-of-band-oob-update-kb5143580-for-azure-local",
         "news": "https://learn.microsoft.com/en-us/azure/azure-local/whats-new?view=azloc-2611#features-and-improvements-in-2611",
         "issues": "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2611&preserve-view=true"
       },
       "calendarUid": "azure-local-12.2611.1004-2026-11-20-12.2611.1004.9-eos@releases.azurelocal.graa.dev"
     },
     {
-      "version": "12.2610.1004.57",
-      "availabilityDate": "2026-12-02",
+      "version": "12.2610.1004.59",
+      "availabilityDate": "2026-12-17",
       "firstAvailabilityDate": "2026-10-22",
       "newDeployments": false,
       "osBuild": "26100.33822",
       "osVersion": "24H2",
       "releaseTrain": "2610",
-      "release": "2610.1004.57",
+      "release": "2610.1004.59",
       "releaseShortened": "2610.1004",
       "baselineRelease": true,
       "endOfSupportDate": null,
       "supported": true,
       "supersedes": [
+        {
+          "version": "12.2610.1004.57",
+          "availabilityDate": "2026-12-02"
+        },
         {
           "version": "12.2610.1004.55",
           "availabilityDate": "2026-11-20"
